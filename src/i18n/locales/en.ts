@@ -1,0 +1,141 @@
+export default {
+  nav: {
+    products: 'Products',
+    about: 'About Us',
+    blog: 'Cafe Journal',
+    favorites: 'Favorites',
+    cart: 'Cart',
+  },
+  admin: {
+    title: 'Admin Panel',
+    dashboard: 'Dashboard',
+    orders: 'Orders',
+    products: 'Products',
+    coupons: 'Coupons',
+    posts: 'Articles',
+    logout: 'Logout',
+  },
+  common: {
+    error: 'Something went wrong. Please try again later.',
+    loading: 'Loading...',
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    edit: 'Edit',
+    add: 'Add',
+    confirm: 'Confirm',
+    search: 'Search',
+    keyword: 'Enter keyword',
+    enable: 'Enable',
+    disable: 'Disable',
+  },
+  cart: {
+    title: 'Cart',
+    empty: 'Your cart is empty',
+    subtotal: 'Subtotal',
+    total: 'Total',
+    coupon: 'Coupon Code',
+    productName: 'Product',
+    unitPrice: 'Unit Price',
+    quantity: 'Qty',
+    amount: 'Amount',
+    checkout: 'Checkout',
+    continueShopping: 'Continue Shopping',
+    clear: 'Clear Cart',
+    details: 'Details',
+    addToCart: 'Add to Cart',
+    updateCart: 'Update Cart',
+  },
+  order: {
+    form: 'Order Information',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    address: 'Address',
+    message: 'Message',
+    submit: 'Submit Order',
+    complete: 'Order Complete',
+    payNow: 'Pay Now',
+  },
+  login: {
+    account: 'Account',
+    accountPlaceholder: 'Enter your account',
+    password: 'Password',
+    passwordPlaceholder: 'Enter your password',
+    remember: 'Remember me',
+    submit: 'Login',
+    error: 'Invalid account or password. Please try again.',
+  },
+  product: {
+    list: 'Product List',
+    add: 'Add Product',
+    title: 'Product Title',
+    enable: 'Enable this product',
+    image: 'Product Image',
+    edit: 'Edit Product',
+    categoryFilter: 'Filter by Category',
+    price: 'Price',
+    originPrice: 'Original Price',
+    description: 'Description',
+    content: 'Content',
+    unit: 'Unit',
+    category: 'Category',
+  },
+  post: {
+    list: 'Article List',
+    add: 'New Article',
+    edit: 'Edit Article',
+    id: 'Article ID',
+    content: 'Content',
+    author: 'Author',
+    tag: 'Tags',
+    isPublic: 'Public',
+  },
+  coupon: {
+    list: 'Coupon List',
+    add: 'New Coupon',
+    code: 'Coupon Code',
+    percent: 'Discount (%)',
+    dueDate: 'Due Date',
+    isEnabled: 'Enabled',
+  },
+  faq: {
+    items: [
+      {
+        question: 'How can I contact customer service?',
+        answer:
+          'Please call our customer service line at 02-123-5523#888. Our team is available on weekdays from 9:00 AM to 6:00 PM. Outside these hours we may not be able to respond immediately. Alternatively, you can use the contact form below and our team will get back to you.',
+      },
+      {
+        question: 'Can I modify my order?',
+        answer:
+          'Sorry, once an order is placed it cannot be modified. Please double-check the items, prices, and recipient information before checking out. If you have any questions, feel free to call our customer service line or submit the contact form.',
+      },
+      {
+        question:
+          'If a venue closes or is otherwise unable to provide the product/service before my coupon expires, what protection do I have?',
+        answer: 'You will receive a full refund of the amount paid from the CoffeetPrint platform.',
+      },
+      {
+        question: 'Can I return a coupon if I change my mind after purchasing it?',
+        answer:
+          'Sorry, returns are not accepted. Venue coupons are treated as equivalent-value vouchers, and return policies vary by issuer — please refer to the terms on the product page.',
+      },
+      {
+        question: 'My coupon expired and I forgot to use it. Can I get a refund?',
+        answer:
+          'Sorry, refunds cannot be issued in this case since the expiration was due to personal reasons rather than the venue (e.g. closure or suspension of business). Please check the validity period carefully before purchasing.',
+      },
+      {
+        question: 'What refund methods are available?',
+        answer:
+          'Refunds are primarily issued via bank transfer to your account. If you need a different refund method, please submit the contact form below and our customer service team will assist you.',
+      },
+      {
+        question: 'How many days does a refund take?',
+        answer:
+          'If you paid by credit card, the refund will follow your bank’s processing timeline. If you paid via ATM transfer, the refund will be transferred to your provided bank account, typically within 3-5 business days. Please contact customer service if you have any issues.',
+      },
+    ],
+  },
+} as const;
