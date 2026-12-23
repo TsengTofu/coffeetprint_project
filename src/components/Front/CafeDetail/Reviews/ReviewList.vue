@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="container mt-4">
-      <div class="row">
+    <div class="container mx-auto mt-4">
+      <div class="flex flex-wrap gap-4">
         <template v-for="(review, key) in reviews_data" :key="'review_' + key">
           <SingleReviewComponent
             :single_review="review"
@@ -29,5 +29,3 @@ export default {
   methods: {},
 };
 </script>
-
-<style lang="sass" scoped></style>

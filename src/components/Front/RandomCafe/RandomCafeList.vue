@@ -1,7 +1,7 @@
 <template>
-  <div class="container">
+  <div class="container mx-auto">
     <ul
-      class="row list-unstyled row-cols-1 row-cols-md-5"
+      class="flex flex-wrap list-none p-0 m-0"
       v-if="random_cafe_list.length > 0"
     >
       <template
@@ -16,6 +16,7 @@
 </template>
 <script>
 import CafeCardComponent from '../Index/CafeProduct/CafeCard.vue';
+import { getAllProducts } from '@/services/api';
 
 export default {
   name: 'RandomCafeListComponent',
@@ -56,9 +57,7 @@ export default {
     },
     // 取得所有商品資料
     getAllCafeList() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/products/all`;
-      this.axios
-        .get(requestUrl)
+      getAllProducts()
         .then((response) => {
           const { success, products } = response.data;
           if (success) {
@@ -77,13 +76,12 @@ export default {
       const filterCafeList = this.all_cafe_list.filter(
         (cafe) => cafe.category === this.category,
       );
-      // 處理隨機取得產品
-      const randomCafeSet = new Set([]);
-      // 取得隨機數字 Math.floor(Math.random() * max)
-      for (let index = 0; randomCafeSet.size < 5; index + 1) {
-        const num = Math.floor(Math.random() * filterCafeList.length);
-        randomCafeSet.add(num);
+      const maxItems = Math.min(5, filterCafeList.length);
+      const randomCafeSet = new Set();
+      while (randomCafeSet.size < maxItems) {
+        randomCafeSet.add(Math.floor(Math.random() * filterCafeList.length));
       }
+      this.random_cafe_list = [];
       randomCafeSet.forEach((item) => {
         this.random_cafe_list.push(filterCafeList[item]);
       });
@@ -94,4 +92,3 @@ export default {
   },
 };
 </script>
-<style lang="sass" scoped></style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="container">
+  <div>
     <TabWrapperComponent
       :reviews="reviews"
       :basic_info="basic_info"
@@ -8,16 +8,25 @@
     />
     <!-- <p>折價券使用須知</p> -->
     <iframe
+      v-if="enableGoogleMap"
       width="100%"
       height="450"
       style="border:0" loading="lazy" allowfullscreen
       :src="map_source"
     >
     </iframe>
+    <div
+      v-else
+      class="w-full h-[450px] flex flex-col items-center justify-center gap-2 bg-gray-100 text-gray-400 rounded"
+    >
+      <MapPin :size="32" />
+      <span>地圖預覽（開發模式）</span>
+    </div>
   </div>
 </template>
 
 <script>
+import { MapPin } from 'lucide-vue-next';
 import TabWrapperComponent from './Tab/TabWrapper.vue';
 
 export default {
@@ -27,9 +36,11 @@ export default {
   },
   components: {
     TabWrapperComponent,
+    MapPin,
   },
   data() {
     return {
+      enableGoogleMap: import.meta.env.VITE_ENABLE_GOOGLE_MAP === 'true',
       place_json: '',
       // 對應的是 google Place API 的資料
       basic_info: {

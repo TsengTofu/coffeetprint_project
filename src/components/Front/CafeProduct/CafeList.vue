@@ -1,50 +1,196 @@
 <template>
-  <template v-if="switch_status === 'grid'">
-    <ul class="list-none flex flex-wrap m-0 p-0">
-      <CafeCard
-        v-for="(cafe, key) in productData"
-        :key="'cafe_' + key"
-        :singleCafe="cafe"
-        :isFavorite="favoriteList.includes(cafe.id)"
-        view="grid"
-      />
-    </ul>
-  </template>
-  <template v-else>
-    <ul class="list-none flex flex-col gap-3 m-0 p-0">
-      <CafeCard
-        v-for="(cafe, key) in productData"
-        :key="'grid_' + key"
-        :singleCafe="cafe"
-        :isFavorite="favoriteList.includes(cafe.id)"
-        view="list"
-      />
-    </ul>
-  </template>
-  <Pagination
-    :pagination_object="pagination"
-    @emit-change-page="getCafeListData"
-  />
+  <div class="container mx-auto px-4">
+    <!-- 視圖切換（預設右上角，可由父層透過 showDefaultToggle=false 隱藏） -->
+    <div v-if="showDefaultToggle" class="flex justify-end gap-2 mb-4" role="group" aria-label="視圖切換">
+      <button
+        type="button"
+        :class="['p-1.5 rounded transition-colors cursor-pointer', viewMode === 'grid' ? 'bg-brand text-white' : 'bg-white text-gray-500 hover:bg-gray-100']"
+        @click="viewMode = 'grid'"
+        aria-label="格狀視圖"
+        :aria-pressed="viewMode === 'grid'"
+      >
+        <LayoutGrid :size="20" />
+      </button>
+      <button
+        type="button"
+        :class="['p-1.5 rounded transition-colors cursor-pointer', viewMode === 'list' ? 'bg-brand text-white' : 'bg-white text-gray-500 hover:bg-gray-100']"
+        @click="viewMode = 'list'"
+        aria-label="列表視圖"
+        :aria-pressed="viewMode === 'list'"
+      >
+        <List :size="20" />
+      </button>
+    </div>
+
+    <ErrorState
+      v-if="error"
+      message="出了點錯誤，請稍後再嘗試，謝謝。"
+      action-label="重新載入"
+      @action="getCafeListData()"
+    />
+    <template v-else-if="viewMode === 'grid'">
+      <div v-if="!loading && displayData.length === 0" class="py-20 flex flex-col items-center gap-4 text-center">
+        <div class="w-48 h-48 rounded-2xl bg-surface-flat flex items-center justify-center text-muted-warm text-sm">
+          插圖預留區
+        </div>
+        <p class="text-muted-warm text-sm">找不到符合條件的咖啡廳</p>
+        <p class="text-muted-warm text-xs">試試調整篩選條件</p>
+      </div>
+      <ul
+        v-else
+        class="list-none grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 m-0 p-0"
+        :class="enableMobileSwiper ? 'hidden md:grid' : 'grid'"
+      >
+        <slot name="grid-intro" :viewMode="viewMode" :setViewMode="(m) => !isMobile && (viewMode = m)" :isMobile="isMobile" />
+        <template v-if="loading">
+          <LoadingComponent
+            v-for="n in 10"
+            :key="'skeleton_' + n"
+            view="grid"
+          />
+        </template>
+        <CafeCard
+          v-else
+          v-for="(cafe, key) in displayData"
+          :key="'cafe_' + key"
+          :singleCafe="cafe"
+          :isFavorite="favoriteList.includes(cafe.id)"
+          view="grid"
+        />
+      </ul>
+    </template>
+    <template v-else>
+      <slot name="list-intro" :viewMode="viewMode" :setViewMode="(m) => !isMobile && (viewMode = m)" :isMobile="isMobile" />
+      <ul
+        class="list-none flex-wrap m-0 p-0"
+        :class="enableMobileSwiper ? 'hidden md:flex' : 'flex'"
+      >
+        <template v-if="loading">
+          <LoadingComponent
+            v-for="n in 10"
+            :key="'skeleton_' + n"
+            view="list"
+          />
+        </template>
+        <CafeCard
+          v-else
+          v-for="(cafe, key) in displayData"
+          :key="'grid_' + key"
+          :singleCafe="cafe"
+          :isFavorite="favoriteList.includes(cafe.id)"
+          view="list"
+        />
+      </ul>
+    </template>
+
+    <!-- 手機版：以圖為主的左右 Swiper（僅在 enableMobileSwiper 開啟時顯示） -->
+    <div v-if="enableMobileSwiper && !error" class="md:hidden">
+      <template v-if="loading">
+        <div class="h-64 rounded-2xl bg-surface-flat animate-pulse"></div>
+      </template>
+      <swiper v-else :slides-per-view="1.15" :space-between="12">
+        <swiper-slide v-for="(cafe, key) in displayData" :key="'mobile_swiper_' + key">
+          <div
+            class="relative rounded-2xl overflow-hidden h-64 cursor-pointer"
+            @click="goToCafeDetail(cafe.id)"
+          >
+            <img
+              :src="cafe.imageUrl || cafeDefaultImg"
+              :alt="cafe.title"
+              class="w-full h-full object-cover"
+              @error="onSwiperImgError"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-4 text-white">
+              <h3 class="text-lg font-bold truncate mb-1">{{ cafe.title }}</h3>
+              <div class="flex items-center justify-between">
+                <p class="flex m-0" role="img" :aria-label="'評價 ' + parseInt(cafe.star_rate) + ' 顆星'">
+                  <Star v-for="(n, i) in parseInt(cafe.star_rate)" :key="'s_' + i" :size="13" fill="currentColor" class="text-yellow-400" />
+                  <Star v-for="(n, i) in 5 - parseInt(cafe.star_rate)" :key="'e_' + i" :size="13" class="text-yellow-400" />
+                </p>
+                <p class="m-0 text-base font-bold">$&thinsp;{{ cafe.price.toLocaleString() }}</p>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+      </swiper>
+    </div>
+
+    <Pagination
+      v-if="!error && !limit"
+      :pagination_object="pagination"
+      @emit-change-page="getCafeListData"
+    />
+  </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { LayoutGrid, List, Star } from 'lucide-vue-next';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import SwiperCore, { Navigation } from 'swiper/core';
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import 'swiper/swiper.scss';
+import 'swiper/components/navigation/navigation.scss';
 import CafeCard from '@/components/Front/Index/CafeProduct/CafeCard.vue';
 import Pagination from '@/components/Core/Modal/Pagination.vue';
+import LoadingComponent from '@/components/Core/Loading.vue';
+import ErrorState from '@/components/Core/ErrorState.vue';
 import LocalStorageSupport from '@/Support/LocalStorageSupport';
 import { emitter } from '@/emitter';
+import cafeDefaultImg from '@/assets/images/cafe_default/cafe_default.jpg';
 
-defineProps({
-  switch_status: String,
+SwiperCore.use([Navigation]);
+
+const props = defineProps({
+  limit: { type: Number, default: null },
+  showDefaultToggle: { type: Boolean, default: true },
+  filters: { type: Object, default: null },
+  enableMobileSwiper: { type: Boolean, default: false },
 });
 
+const router = useRouter();
+
+function goToCafeDetail(id) {
+  router.push(`/detail/${id}`);
+}
+
+function onSwiperImgError(e) {
+  e.target.src = cafeDefaultImg;
+}
+
+const emit = defineEmits(['loading-change']);
+
+const viewMode = ref('grid');
+const isMobile = ref(false);
+let mq = null;
+
+function handleMqChange(e) {
+  isMobile.value = e.matches;
+  if (e.matches) viewMode.value = 'list';
+}
+
 const productData = ref([]);
+
+function applyFilters(list) {
+  // TODO: 等 API 支援後啟用，目前全部回傳避免影響展示
+  return list;
+}
+
+const displayData = computed(() => {
+  const filtered = applyFilters(productData.value);
+  return props.limit ? filtered.slice(0, props.limit) : filtered;
+});
 const pagination = ref({});
 const favoriteList = ref([]);
+const loading = ref(false);
+const error = ref(false);
 
 function getCafeListData(queryPage = 1) {
+  loading.value = true;
+  error.value = false;
   const url = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/products?page=${queryPage}`;
   axios.get(url)
     .then((response) => {
@@ -52,11 +198,14 @@ function getCafeListData(queryPage = 1) {
         productData.value = response.data.products;
         pagination.value = response.data.pagination;
       } else {
-        Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        error.value = true;
       }
     })
     .catch(() => {
-      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      error.value = true;
+    })
+    .finally(() => {
+      loading.value = false;
     });
 }
 
@@ -71,17 +220,25 @@ function toggleFavorite(id) {
   }
 }
 
+watch(loading, (v) => emit('loading-change', v));
+
 watch(favoriteList, () => {
   LocalStorageSupport('CoffeetPrintFavorite').saveItem(favoriteList.value);
 }, { deep: true });
 
 onMounted(() => {
+  // enableMobileSwiper 時，行動裝置判定門檻改用 md 斷點（768px），與畫面上的 md:hidden Swiper 保持一致
+  mq = window.matchMedia(props.enableMobileSwiper ? '(max-width: 767px)' : '(max-width: 524px)');
+  isMobile.value = mq.matches;
+  if (mq.matches) viewMode.value = 'list';
+  mq.addEventListener('change', handleMqChange);
   favoriteList.value = LocalStorageSupport('CoffeetPrintFavorite').getItem() || [];
   emitter.on('addToFavoriteList', toggleFavorite);
   getCafeListData();
 });
 
 onUnmounted(() => {
+  if (mq) mq.removeEventListener('change', handleMqChange);
   emitter.off('addToFavoriteList', toggleFavorite);
 });
 </script>
