@@ -2,21 +2,17 @@ import { createApp } from 'vue';
 import CKEditor from '@ckeditor/ckeditor5-vue';
 import VueLoading from 'vue-loading-overlay';
 import 'vue-loading-overlay/dist/vue-loading.css';
-// 匯入 vee-validate 相關規則
+// vee-validate 規則
 import {
   Field, Form, ErrorMessage, defineRule, configure,
 } from 'vee-validate';
 import * as rules from '@vee-validate/rules';
-
-const { required, email, min } = rules;
-// 匯入多國語系的功能
-import { localize, setLocale } from '@vee-validate/i18n';
-// 匯入繁體中文語系檔案
-import zhTW from '@vee-validate/i18n/dist/locale/zh_TW.json';
-import axios from 'axios';
+// i18n（含 vee-validate / dayjs 語系初始化）
+import { i18n } from './i18n';
 import VueAxios from 'vue-axios';
+import apiClient from './services/api';
+import { createPinia } from 'pinia';
 import dayjs from 'dayjs';
-import 'bootstrap';
 import { emitter } from './emitter';
 // sweetalert2
 import VueSweetalert2 from 'vue-sweetalert2';
@@ -29,32 +25,30 @@ import './assets/styles/main.css';
 import App from './App.vue';
 import router from './router';
 
-// 定義驗證規則
+// 定義 vee-validate 驗證規則
+const { required, email, min } = rules;
 defineRule('required', required);
 defineRule('email', email);
 defineRule('min', min);
-configure({
-  generateMessage: localize({ zh_TW: zhTW }),
-  validateOnInput: true,
-});
+configure({ validateOnInput: true });
 
-// 全部加入
+// 全部加入（過濾非函式的匯出，例如 `all`）
 Object.keys(rules).forEach((rule) => {
-  defineRule(rule, rules[rule]);
+  if (typeof (rules as Record<string, unknown>)[rule] === 'function') {
+    defineRule(rule, (rules as Record<string, unknown>)[rule] as never);
+  }
 });
-
-setLocale('zh_TW');
 
 // AOS
 AOS.init({
-  duration: 1500,
+  duration: 600,
   once: true,
 });
 
 // SweetAlert2
 const options = {
   toast: true,
-  position: 'top-center',
+  position: 'top-center' as const,
   confirmButtonColor: '#88664D',
   cancelButtonColor: '#ff7674',
   showConfirmButton: false,
@@ -63,8 +57,10 @@ const options = {
 };
 
 const app = createApp(App);
+app.use(createPinia());
 app.use(router);
-app.use(VueAxios, axios);
+app.use(i18n);
+app.use(VueAxios, apiClient);
 app.use(VueSweetalert2, options);
 app.use(CKEditor);
 app.use(VueLoading);
