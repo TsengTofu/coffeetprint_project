@@ -1,52 +1,30 @@
 <template>
-  <!-- 這個是 PopUp -->
-  <!-- 用在哪邊要找一下 -->
-  <!-- 命名的話不需要針對 cafe，要改掉 -->
-  <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true" ref="modal">
-    <div class="modal-dialog modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel">
-            折價券名稱<slot name="cafe_coupon_name"></slot>
-          </h5>
-          <button
-            class="btn-close"
-            type="button"
-            data-bs-dismiss="modal"
-            aria-label="Close">
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>品項相關資訊</p>
-          <slot name="cafe_content"></slot>
-        </div>
-        <div class="modal-footer">
-          <button
-            type="button"
-            class="btn btn-primary"
-            @click="confirm(true)"
-          >
-            確認
-          </button>
-        </div>
+  <Dialog :open="open" @update:open="$emit('update:open', $event)">
+    <DialogContent class="max-w-3xl">
+      <DialogHeader>
+        <DialogTitle>
+          折價券名稱<slot name="cafe_coupon_name"></slot>
+        </DialogTitle>
+      </DialogHeader>
+      <div class="py-2">
+        <p class="text-sm text-muted-foreground mb-2">品項相關資訊</p>
+        <slot name="cafe_content"></slot>
       </div>
-    </div>
-  </div>
+      <DialogFooter>
+        <Button @click="$emit('update:open', false)">確認</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
 
-<script>
-import { Modal } from 'bootstrap';
+<script setup>
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '@/components/ui/Dialog';
+import { Button } from '@/components/ui/Button';
 
-export default {
-  name: 'DetailModalComponent',
-  props: {
-  },
-  mounted() {
-    this.modal = new Modal(this.$refs.modal);
-  },
-};
+defineProps({
+  open: { type: Boolean, default: false },
+});
+defineEmits(['update:open']);
 </script>
-
-<style scoped lang="sass">
-
- </style>

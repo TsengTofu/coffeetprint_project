@@ -1,73 +1,36 @@
 <template>
-  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true" ref="modal">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel">
-            確定要刪除此項<slot name="delete_item"></slot>嗎？
-          </h5>
-          <button
-            class="btn-close"
-            type="button"
-            data-bs-dismiss="modal"
-            aria-label="Close">
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>品項相關資訊</p>
-          <slot name="delete_content"></slot>
-        </div>
-        <div class="modal-footer">
-          <button
-            class="btn btn-secondary"
-            type="button"
-            data-bs-dismiss="modal"
-            @click="confirm(false)"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary"
-            @click="confirm(true)"
-          >
-            確認
-          </button>
-        </div>
+  <Dialog :open="open" @update:open="$emit('update:open', $event)">
+    <DialogContent class="max-w-md">
+      <DialogHeader>
+        <DialogTitle>
+          確定要刪除此項<slot name="delete_item"></slot>嗎？
+        </DialogTitle>
+      </DialogHeader>
+      <div class="py-2">
+        <p class="text-sm text-muted-foreground mb-2">品項相關資訊</p>
+        <slot name="delete_content"></slot>
       </div>
-    </div>
-  </div>
+      <DialogFooter>
+        <Button variant="outline" @click="$emit('update:open', false)">取消</Button>
+        <Button variant="destructive" @click="confirm">確認</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>
 
-<script>
-import { Modal } from 'bootstrap';
+<script setup>
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '@/components/ui/Dialog';
+import { Button } from '@/components/ui/Button';
 
-export default {
-  name: 'ConfirmModalComponent',
-  props: {
-    target_item: Object,
-  },
-  emits: [
-    'emit-delete',
-  ],
-  data() {
-    return {};
-  },
-  methods: {
-    confirm(isDelete) {
-      if (isDelete) {
-        this.$emit('emit-delete');
-        this.modal.hide();
-      }
-      return false;
-    },
-  },
-  mounted() {
-    this.modal = new Modal(this.$refs.modal);
-  },
-};
+defineProps({
+  open: { type: Boolean, default: false },
+});
+const emit = defineEmits(['update:open', 'emit-delete']);
+
+function confirm() {
+  emit('emit-delete');
+  emit('update:open', false);
+}
 </script>
-
-<style scoped lang="sass">
-
- </style>

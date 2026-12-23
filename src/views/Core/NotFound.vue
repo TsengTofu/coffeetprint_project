@@ -1,40 +1,24 @@
 <template>
-  <HeaderComponent/>
-  <div class="container-fluid">
-    <div class="error_image"></div>
+  <HeaderComponent />
+  <div class="flex flex-col items-center py-12">
+    <div
+      class="bg-[url('../../assets/images/error-illustration/error-404.svg')] bg-cover bg-center w-full h-[600px]"
+    ></div>
     <button
       type="button"
-      class="btn btn-primary"
-      @click="directToPage()"
+      class="mt-6 px-6 py-2 bg-brand-dark text-white rounded-lg hover:bg-brand transition-colors cursor-pointer"
+      @click="router.push('/')"
     >
       回首頁
     </button>
   </div>
-  <FooterComponent/>
+  <FooterComponent />
 </template>
-<script>
-import HeaderComponent from '../../components/Core/Layout/Header.vue';
-import FooterComponent from '../../components/Core/Layout/Footer.vue';
 
-export default {
-  name: 'NotFound',
-  components: {
-    HeaderComponent,
-    FooterComponent,
-  },
-  methods: {
-    directToPage() {
-      this.$router.push('/');
-    },
-  },
-};
+<script setup>
+import { useRouter } from "vue-router";
+import HeaderComponent from "../../components/Core/Layout/Header.vue";
+import FooterComponent from "../../components/Core/Layout/Footer.vue";
+
+const router = useRouter();
 </script>
-
-<style scoped lang="sass">
-.error_image
-  background: url('../../assets/images/404/error.svg')
-  background-size: cover
-  background-position: center
-  width: 100%
-  height: 600px
-</style>

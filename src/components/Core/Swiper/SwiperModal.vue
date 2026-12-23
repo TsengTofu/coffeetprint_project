@@ -1,22 +1,22 @@
 <template>
-  <div class="wrapper">
+  <div class="w-full min-w-0 overflow-hidden">
       <!-- 第二個 swiper -->
       <swiper
         :style="{ '--swiper-navigation-color': '#fff', '--swiper-pagination-color': '#fff' }"
         :spaceBetween="0"
         :navigation="true"
         :thumbs="{ swiper: thumbsSwiper }"
-        class="mySwiper2"
+        class="rounded-2xl w-full"
       >
         <swiper-slide
           v-for="(pic, key) in pic_list"
           :key="'pic_' + key"
         >
-          <div class="main_pic">
+          <div class="w-full h-[400px] overflow-hidden">
             <img
               :src="pic"
               alt="咖啡廳主圖"
-              :style="'width: 100%; height: auto'"
+              class="w-full h-full object-cover"
             />
           </div>
         </swiper-slide>
@@ -28,16 +28,18 @@
         :freeMode="true"
         :watchSlidesVisibility="true"
         :watchSlidesProgress="true"
-        class="mySwiper"
+        class="mt-2"
       >
         <swiper-slide
           v-for="(pic, key) in pic_list"
           :key="'pic_' + key"
+          class="rounded-lg overflow-hidden cursor-pointer opacity-60 transition-opacity duration-200 [&.swiper-slide-thumb-active]:opacity-100"
         >
           <img
             :src="pic"
             alt="咖啡廳主圖"
-            :style="'width: 100%; height: auto'" />
+            class="w-full h-[72px] object-cover block"
+          />
         </swiper-slide>
       </swiper>
   </div>
@@ -83,26 +85,3 @@ export default {
   },
 };
 </script>
-
-<style lang="sass" scoped>
-.main_pic
-  width: 100%
-  max-height: 480px
-  overflow: hidden
-.wrapper
-  // width: 60%
-  .mySwiper2
-    border-radius: 16px
-    // width: calc( 100% - 120px )
-    // height: 450px
-    // margin: 0 0 0 10px
-  .mySwiper
-    // width: 120px
-    // height: 480px
-    .swiper-slide
-      border-radius: 16px
-      overflow: hidden
-      img
-        width: 100%
-        height: auto
-</style>

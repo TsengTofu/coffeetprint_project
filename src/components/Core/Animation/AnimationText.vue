@@ -1,5 +1,5 @@
 <template>
-  <div class="animation_text_wrapper">
+  <div class="overflow-hidden w-fit">
     <transition-group
       name="text"
       appear
@@ -70,13 +70,3 @@ export default {
   },
 };
 </script>
-
-<!-- Add "scoped" attribute to limit CSS to this component only -->
-<style scoped lang="sass">
-// v-enter-from: 定義元素在進場「之前」的樣式。
-// v-enter-active: 定義元素在進場「過程」的樣式。
-// v-enter-to: 定義元素在進場「結束時」的樣式。
-.animation_text_wrapper
-  overflow: hidden
-  width: fit-content
-</style>

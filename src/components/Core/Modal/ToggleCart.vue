@@ -1,139 +1,104 @@
 <template>
-  <div
-    class="offcanvas offcanvas-end"
-    ref="toggle_cart_offcanvas"
-    tabindex="-1"
-    id="offcanvasRight"
-    aria-labelledby="offcanvasRightLabel"
-  >
-    <div class="offcanvas-header">
-      <h5 id="offcanvasRightLabel" class="d-flex">
-        <span class="material-icons-round">shopping_cart</span>我的購物車
-      </h5>
-      <!-- 關閉按鈕 -->
-      <button
-        type="button"
-        class="btn-close text-reset"
-        data-bs-dismiss="offcanvas"
-        aria-label="Close"
-      >
-      </button>
-    </div>
-    <!-- offcanvas 裡面的內容 -->
-    <div class="offcanvas-body container">
-      <div class="summary_block d-flex">
-        <p>
-          購物車目前有 <span>{{ cart_list.length }}</span> 個產品
-        </p>
-        <button
-          type="button"
-          class="btn btn-primary"
-          v-if="cart_list.length > 0"
-          @click="directToPage('cart')"
-        >
-          查看購物車
+  <!-- Overlay -->
+  <Transition name="fade">
+    <div
+      v-if="isOpen"
+      class="fixed inset-0 bg-black/50 z-[200]"
+      @click="isOpen = false"
+    ></div>
+  </Transition>
+
+  <!-- Side drawer -->
+  <Transition name="slide">
+    <div
+      v-if="isOpen"
+      class="fixed top-0 right-0 h-full w-full sm:w-[360px] bg-white z-[300] flex flex-col shadow-xl"
+    >
+      <div class="flex items-center justify-between px-4 py-3 border-b">
+        <h5 class="flex items-center gap-2 m-0 font-bold text-base">
+          <ShoppingCart :size="18" />我的購物車
+        </h5>
+        <button type="button" class="p-1 hover:opacity-70" @click="isOpen = false" aria-label="Close">
+          <X :size="18" />
         </button>
       </div>
-      <div v-if="cart_list">
-        <ToggleCartItemComponent
-          :cart_list="cart_list"
-          :getCartList="getCartList"
+
+      <div class="flex-1 overflow-y-auto p-4">
+        <div class="flex items-center justify-between mb-4">
+          <p class="m-0 text-sm">購物車目前有 <span class="font-bold">{{ cartStore.count }}</span> 個產品</p>
+          <button
+            v-if="cartStore.count > 0"
+            type="button"
+            class="px-3 py-1.5 bg-brand text-white rounded text-sm"
+            @click="directToPage('cart')"
+          >
+            查看購物車
+          </button>
+        </div>
+
+        <ToggleCartList
+          :cart_list="cartStore.carts"
+          :getCartList="cartStore.fetchCart"
         />
+
+        <button
+          v-if="cartStore.count > 0"
+          type="button"
+          class="mt-4 w-full px-4 py-2 border border-gray-400 text-gray-600 rounded hover:bg-gray-100 text-sm"
+          @click="clearAllCartList"
+        >
+          清空購物車
+        </button>
       </div>
-      <button
-        type="button"
-        v-if="cart_list.length > 0"
-        class="btn btn-outline-secondary"
-        @click="clearAllCartList"
-      >
-        清空購物車
-      </button>
     </div>
-  </div>
+  </Transition>
 </template>
 
-<script>
-import { Offcanvas } from 'bootstrap';
-import ToggleCartItemComponent from '../../Front/Cart/ToggleCartModal/ToggleCartList.vue';
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue';
+import { ShoppingCart, X } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import Swal from 'sweetalert2';
+import { emitter } from '@/emitter';
+import { useCartStore } from '@/stores/cart';
+import ToggleCartList from '../../Front/Cart/ToggleCartModal/ToggleCartList.vue';
 
-export default {
-  name: 'ToggleCartComponent',
-  props: {},
-  components: {
-    ToggleCartItemComponent,
-  },
-  data() {
-    return {
-      cart_list: [],
-    };
-  },
-  methods: {
-    directToPage(pageName) {
-      this.$router.push(`/${pageName}`);
-      //  TODO  這邊關閉的設定要調整一下，應該是全部的頁面都要統一
-      this.toggleCartOffanvas.hide();
-    },
-    getCartList() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart`;
-      this.axios
-        .get(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            const { data } = response.data;
-            this.cart_list = data.carts;
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-    // 清除全部購物車列表
-    clearAllCartList() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/carts`;
-      this.axios
-        .delete(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            this.$swal('已清空購物車');
-            this.getCartList();
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-  },
-  created() {
-    this.emitter.on('updateCartList', (num) => {
-      console.log(num, 'num'); // 會是他的可以購買的數量
-      this.getCartList();
-    });
-    this.emitter.on('clearCartList', () => {
-      this.cart_list = [];
-    });
-  },
-  mounted() {
-    this.toggleCartOffanvas = new Offcanvas(this.$refs.toggle_cart_offcanvas);
-    this.getCartList();
-    // 偵測頁面
-  },
-  unmounted() {
-    this.emitter.off('updateCartList');
-  },
-};
+const router = useRouter();
+const cartStore = useCartStore();
+const isOpen = ref(false);
+
+function directToPage(pageName) {
+  router.push(`/${pageName}`);
+  isOpen.value = false;
+}
+
+async function clearAllCartList() {
+  try {
+    await cartStore.clearAll();
+    Swal.fire('已清空購物車');
+  } catch {
+    Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+  }
+}
+
+onMounted(() => {
+  cartStore.fetchCart();
+  emitter.on('openCart', () => { isOpen.value = true; });
+  emitter.on('updateCartList', () => cartStore.fetchCart());
+  emitter.on('clearCartList', () => cartStore.reset());
+});
+
+onUnmounted(() => {
+  emitter.off('openCart');
+  emitter.off('updateCartList');
+  emitter.off('clearCartList');
+});
 </script>
 
-<style scoped lang="sass">
-.summary_block
-  align-items: center
-  justify-content: space-between
-  margin: 0 0 1rem
-  p
-    margin: 0px
+<style scoped>
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+.slide-enter-active, .slide-leave-active { transition: transform 0.3s ease; }
+.slide-enter-from, .slide-leave-to { transform: translateX(100%); }
 </style>
