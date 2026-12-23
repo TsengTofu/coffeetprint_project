@@ -4,7 +4,7 @@
       <div
         v-for="(item, key) in cart_list"
         :key="'cart_' + key"
-        class="mobile"
+        class="hidden max-xs:block"
       >
         <ToggleCartItemComponent
           :cart_item="item"
@@ -13,12 +13,20 @@
         />
       </div>
     </template>
-    <div class="content d-flex flex-column align-items-center" v-else>
+    <div class="hidden max-xs:flex flex-col items-center" v-else>
       <p>現在購物車沒有任何東西喔！</p>
+      <div class="w-24">
+        <img
+          src="../../../../assets/images/empty_cart.svg"
+          alt="空的購物車圖案"
+          class="w-full h-auto"
+        >
+      </div>
+      <Button @click="$router.push('/products')">繼續購物</Button>
     </div>
-    <table class="table table-hover desktop mt-4">
+    <table class="max-xs:hidden mt-4 w-full text-sm border-collapse">
       <thead>
-        <tr class="table-primary">
+        <tr class="border-b bg-muted/50">
           <th width="60" scope="col">#</th>
           <th width="400" scope="col">品名</th>
           <th width="200" scope="col">單價</th>
@@ -41,45 +49,29 @@
           </tr>
         </template>
         <template v-else>
-          <tr class="empty_cart">
-            <td colspan="8">
-              <div class="content d-flex flex-column align-items-center">
+          <tr>
+            <td colspan="8" class="w-full">
+              <div class="flex flex-col items-center">
                 <p>現在購物車沒有任何東西喔！</p>
-                <div class="image col-1">
+                <div class="w-24">
                   <img
                     src="../../../../assets/images/empty_cart.svg"
                     alt="空的購物車圖案"
+                    class="w-full h-auto"
                   >
                 </div>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  @click="$router.push('/products')"
-                >
-                  繼續購物
-                </button>
+                <Button @click="$router.push('/products')">繼續購物</Button>
               </div>
             </td>
           </tr>
         </template>
       </tbody>
     </table>
-    <div class="summary_block">
+    <div class="text-justify flex justify-between max-xs:flex-col">
       <div>
         <p>購物車目前有 <span>{{ cart_list.length }}</span> 個品項</p>
-        <button
-          type="button"
-          class="btn btn-outline-secondary"
-          @click="clearAllCartList"
-        >
-          清空購物車
-        </button>
-        <button
-          type="button"
-          @click="$router.push('/products')"
-          class="btn btn-secondary ms-2">
-          繼續購物
-        </button>
+        <Button variant="outline" @click="clearAllCartList">清空購物車</Button>
+        <Button variant="secondary" class="ml-2" @click="$router.push('/products')">繼續購物</Button>
       </div>
       <OrderSummaryComponent
         :final_total="Math.floor(final_total)"
@@ -93,6 +85,7 @@
 import CartItemComponent from './CartItem.vue';
 import ToggleCartItemComponent from '../ToggleCartModal/ToggleCartItem.vue';
 import OrderSummaryComponent from './OrderSummary.vue';
+import { Button } from '@/components/ui/Button';
 
 export default {
   name: 'CartListComponent',
@@ -106,6 +99,7 @@ export default {
     CartItemComponent,
     ToggleCartItemComponent,
     OrderSummaryComponent,
+    Button,
   },
   data() {
     return {
@@ -136,28 +130,3 @@ export default {
   },
 };
 </script>
-
-<style scoped lang="sass">
-.cart_list_wrapper
-  .empty_cart
-    td
-      width: 100%
-      .image
-        img
-          width: 100%
-          height: auto
-  .summary_block
-    text-align: justify
-    display: flex
-    justify-content: space-between
-    @media (max-width: 525px)
-      flex-direction: column
-.mobile
-  display: none
-// 手機版的控制項
-@media (max-width: 525px)
-  .mobile
-    display: block
-  .desktop
-    display: none
-</style>

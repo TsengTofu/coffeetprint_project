@@ -1,161 +1,130 @@
 <template>
-  <div class="cart_wrapper">
+  <div class="pb-[50px] bg-bg-surface">
     <TopBannerComponent
       main_title="美食已在托盤上"
       vice_title="手刀結帳，找朋友聚餐啦！"
     />
-    <div class="container cart_content">
+    <div class="container relative z-[5] pt-8 max-xs:pt-0">
       <CheckoutStepComponent
         step="check_cart"
       />
-      <div class="cart_container">
+      <div class="flex items-end flex-col">
         <CartListComponent
-          :cart_list="cart_list"
-          :getCartList="getCartList"
-          :final_total="Math.floor(final_total)"
-          :total="Math.floor(total)"
+          :cart_list="cartStore.carts"
+          :getCartList="cartStore.fetchCart"
+          :final_total="Math.floor(cartStore.finalTotal)"
+          :total="Math.floor(cartStore.total)"
         />
-        <button
-          type="button"
-          class="btn btn-primary order_btn"
-          :disabled="cart_list.length === 0"
+        <Button
+          class="w-fit"
+          :disabled="cartStore.count === 0"
           @click="directToFormPage"
         >
           填寫訂購資料
-        </button>
+        </Button>
       </div>
     </div>
-    <DetailModalComponent
-      id="detailModal"
-      ref="modal"
-    >
-      <template v-slot:cafe_coupon_name>
-        <span>{{ productDetail.category }}</span>
-        {{ productDetail.title }}
-      </template>
-      <template v-slot:cafe_content>
-        <!-- 可以利用這邊的資料做排版 -->
-        <p>餐廳地址：{{ productDetail.address }}</p>
-        <p>折價券內容：{{ productDetail.content }}</p>
-        <p>地區：{{ productDetail.area }}</p>
-        <p>備註：{{ productDetail.note }}</p>
-        <p>電話：{{ productDetail.phone }}</p>
-        <p>{{ productDetail.id }}</p>
-        <p>{{ productDetail.imageUrl }}</p>
-        {{ productDetail }}
-      </template>
-    </DetailModalComponent>
+    <!-- 詳細資訊側邊欄 -->
+    <Transition name="fade">
+      <div
+        v-if="showDetailModal"
+        class="fixed inset-0 bg-black/50 z-[200]"
+        @click="showDetailModal = false"
+      ></div>
+    </Transition>
+    <Transition name="slide">
+      <div
+        v-if="showDetailModal"
+        class="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white z-[300] flex flex-col shadow-xl overflow-y-auto"
+      >
+        <div class="flex items-center justify-between px-4 py-3 border-b shrink-0">
+          <h5 class="m-0 font-bold text-base">折價券詳細資訊</h5>
+          <button type="button" class="p-1 hover:opacity-70" @click="showDetailModal = false">
+            <X :size="18" />
+          </button>
+        </div>
+        <div class="p-4 space-y-4">
+          <img
+            v-if="productDetail.imageUrl"
+            :src="productDetail.imageUrl"
+            :alt="productDetail.title"
+            class="w-full h-48 object-cover rounded-lg"
+          />
+          <div>
+            <p class="text-xs text-muted-foreground mb-1">{{ productDetail.category }}</p>
+            <h6 class="font-bold text-lg">{{ productDetail.title }}</h6>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p v-if="productDetail.address"><span class="font-medium">餐廳地址：</span>{{ productDetail.address }}</p>
+            <p v-if="productDetail.phone"><span class="font-medium">電話：</span>{{ productDetail.phone }}</p>
+            <p v-if="productDetail.area"><span class="font-medium">地區：</span>{{ productDetail.area }}</p>
+            <p v-if="productDetail.content"><span class="font-medium">折價券內容：</span>{{ productDetail.content }}</p>
+            <p v-if="productDetail.note"><span class="font-medium">備註：</span>{{ productDetail.note }}</p>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
 import TopBannerComponent from '../../../components/Core/Layout/TopBanner.vue';
-import CheckoutStepComponent from '../../../components/Front/Cart/CheckoutStep.vue'; // 步驟流程
-import CartListComponent from '../../../components/Front/Cart/Data/CartList.vue'; // 購物車的列表
-import DetailModalComponent from '../../../components/Core/Modal/DetailModal.vue';
+import CheckoutStepComponent from '../../../components/Front/Cart/CheckoutStep.vue';
+import CartListComponent from '../../../components/Front/Cart/Data/CartList.vue';
+import { X } from 'lucide-vue-next';
+import { Button } from '@/components/ui/Button';
+import { getProductById } from '../../../services/api';
+import { useCartStore } from '@/stores/cart';
+import { emitter } from '@/emitter';
+import Swal from 'sweetalert2';
 
-export default {
-  name: 'Cart', // page 類型不需要加上後綴
-  components: {
-    TopBannerComponent,
-    CheckoutStepComponent,
-    CartListComponent,
-    DetailModalComponent,
-  },
-  props: {},
-  data() {
-    return {
-      isEmpty: '',
-      cart_list: [],
-      // 總金額
-      final_total: '',
-      // 還沒放折扣的總金額
-      total: '',
-      // 新增的部分
-      productDetail: {},
-      category: '',
-      place_json: {},
-    };
-  },
-  methods: {
-    directToFormPage() {
-      this.$router.push('/cart/form');
-    },
-    getCartList() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart`;
-      this.axios
-        .get(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            //  FIXME  這邊還要處理去尾數的問題
-            const { carts, total, final_total: finalTotal } = response.data.data;
-            this.cart_list = carts;
-            this.total = total;
-            this.final_total = finalTotal;
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-    // 取得現在的產品詳細內容
-    getCurrentCafeData(productID) {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/product/${productID}`;
-      this.axios
-        .get(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            const { product } = response.data;
-            this.productDetail = product;
-            this.category = this.productDetail.category;
-            const test = JSON.parse(product.place_json);
-            this.place_json = { ...product, ...test.result };
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-  },
-  created() {
-    this.emitter.on('showCurrentCafe', (cafeID) => {
-      this.getCurrentCafeData(cafeID);
-    });
+const router = useRouter();
+const cartStore = useCartStore();
 
-    this.emitter.on('updateCartList', (num) => {
-      //  FIXME  這邊要先回來處理一下
-      console.log(num, 'num'); // 會是他的可以購買的數量
-      this.getCartList();
-    });
-  },
-  mounted() {
-    this.getCartList();
-  },
-  unmounted() {
-    this.emitter.off('updateCartList');
-  },
-};
+const productDetail = ref({});
+const showDetailModal = ref(false);
+
+function directToFormPage() {
+  router.push('/cart/form');
+}
+
+async function getCurrentCafeData(productID) {
+  try {
+    const { data } = await getProductById(productID);
+    if (data.success) {
+      try {
+        const parsed = JSON.parse(data.product.place_json);
+        productDetail.value = { ...data.product, ...parsed.result };
+      } catch {
+        productDetail.value = { ...data.product };
+      }
+    } else {
+      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+    }
+  } catch {
+    Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+  }
+}
+
+onMounted(() => {
+  cartStore.fetchCart();
+  emitter.on('showCurrentCafe', (cafeID) => {
+    getCurrentCafeData(cafeID);
+    showDetailModal.value = true;
+  });
+  emitter.on('updateCartList', () => cartStore.fetchCart());
+});
+
+onUnmounted(() => {
+  emitter.off('updateCartList');
+  emitter.off('showCurrentCafe');
+});
 </script>
-<style lang="sass" scoped>
-.cart_container
-  display: flex
-  align-items: flex-end
-  flex-direction: column
-  .order_btn
-    width: fit-content
-.cart_content
-  position: relative
-  z-index: 5
-  padding: 2rem 0 0 0
-  @media (max-width: 525px)
-    padding: 0
-.cart_wrapper
-  padding: 59px 0 50px 0
-  background: #f7f5f4
+<style scoped>
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+.slide-enter-active, .slide-leave-active { transition: transform 0.3s ease; }
+.slide-enter-from, .slide-leave-to { transform: translateX(100%); }
 </style>

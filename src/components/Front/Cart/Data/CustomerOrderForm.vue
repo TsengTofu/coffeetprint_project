@@ -1,101 +1,102 @@
 <template>
-  <div class="user_order_info_wrapper container">
-    <h4>填寫預定資料</h4>
+  <div class="p-12 border border-border-muted rounded-2xl bg-surface-subtle">
+    <h4 class="text-lg font-bold mb-4">填寫預定資料</h4>
     <Form
       v-slot="{ errors }"
       @submit="onSubmit"
     >
-      <div class="row">
-        <div class="mb-3 common_column_align justify">
-          <label for="name" class="form-label">姓名<span>*</span></label>
+      <div class="space-y-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="name" class="text-sm font-medium">姓名<span class="text-destructive">*</span></label>
           <Field
             id="name"
             name="姓名"
             type="text"
-            class="form-control"
-            :class="{ 'is-invalid': errors['姓名'] }"
+            class="file:text-foreground placeholder:text-muted-foreground border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
+            :class="{ 'border-destructive': errors['姓名'] }"
             placeholder="請輸入姓名"
             rules="required"
             v-model="form.user.name"
           />
-          <error-message name="姓名" class="invalid-feedback"></error-message>
+          <error-message name="姓名" class="text-destructive text-sm"></error-message>
         </div>
-        <div class="mb-3 common_column_align justify">
-          <label for="email" class="form-label">信箱<span>*</span></label>
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="text-sm font-medium">信箱<span class="text-destructive">*</span></label>
           <Field
             id="email"
             name="信箱"
             type="email"
-            class="form-control"
-            :class="{ 'is-invalid': errors['信箱'] }"
+            class="file:text-foreground placeholder:text-muted-foreground border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
+            :class="{ 'border-destructive': errors['信箱'] }"
             placeholder="請輸入信箱"
             rules="email|required"
             v-model="form.user.email"
           />
-          <error-message name="信箱" class="invalid-feedback"></error-message>
+          <error-message name="信箱" class="text-destructive text-sm"></error-message>
         </div>
-        <div class="mb-3 common_column_align justify">
-          <label for="tel" class="form-label">手機號碼<span>*</span></label>
+        <div class="flex flex-col gap-1.5">
+          <label for="tel" class="text-sm font-medium">手機號碼<span class="text-destructive">*</span></label>
           <Field
             id="tel"
             name="手機號碼"
             type="tel"
-            class="form-control"
-            :class="{ 'is-invalid': errors['手機號碼'] }"
-            placeholder="請輸入手機號碼"
-            :rules="{ regex: /^(09)[0-9]{8}$/ }"
+            class="file:text-foreground placeholder:text-muted-foreground border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
+            :class="{ 'border-destructive': errors['手機號碼'] }"
+            placeholder="請輸入手機號碼（支援國際格式）"
+            :rules="{ required: true, regex: /^[+\d][\d\s\-().]{6,19}$/ }"
             v-model="form.user.tel"
           />
-          <error-message name="手機號碼" class="invalid-feedback"></error-message>
+          <error-message name="手機號碼" class="text-destructive text-sm"></error-message>
         </div>
-        <div class="mb-3 common_column_align justify">
-          <label for="address" class="form-label">地址<span>*</span></label>
+        <div class="flex flex-col gap-1.5">
+          <label for="address" class="text-sm font-medium">地址<span class="text-destructive">*</span></label>
           <Field
             id="address"
             name="地址"
             type="text"
-            class="form-control"
-            :class="{ 'is-invalid': errors['地址'] }"
+            class="file:text-foreground placeholder:text-muted-foreground border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
+            :class="{ 'border-destructive': errors['地址'] }"
             placeholder="請輸入地址"
             rules="required"
             v-model="form.user.address"
           />
-          <error-message name="地址" class="invalid-feedback"></error-message>
+          <error-message name="地址" class="text-destructive text-sm"></error-message>
         </div>
-        <div class="mb-3 common_column_align">
-          <label for="message">留言</label>
-          <textarea
+        <div class="flex flex-col gap-1.5">
+          <label for="product_description" class="text-sm font-medium">留言</label>
+          <Textarea
             id="product_description"
-            type="text"
-            class="form-control"
             rows="3"
             placeholder="請輸入說明內容"
             v-model="form.message"
-          ></textarea>
+          />
         </div>
       </div>
-      <button
+      <Button
         type="submit"
-        class="btn me-2 btn-outline-primary"
+        variant="outline"
+        class="mt-6"
         :disabled="Object.keys(errors).length !== 0 || isEmpty"
       >
         送出預定資料
-      </button>
+      </Button>
     </Form>
   </div>
 </template>
 
 <script>
+import { Button } from '@/components/ui/Button';
+import { Textarea } from '@/components/ui/Textarea';
+import { emitter } from '@/emitter';
+
 export default {
   name: 'CustomerOrderFormComponent',
-  // emits: [''],
-  props: {},
   components: {
-    // CheckoutStepComponent,
+    Button,
+    Textarea,
   },
   data() {
     return {
-      // check
       isEmpty: true,
       form: {
         user: {
@@ -109,7 +110,6 @@ export default {
     };
   },
   methods: {
-    // 檢查是否為空的
     checkIsEmpty() {
       const dataIsEmpty = Object.keys(this.form.user).filter((item) => this.form.user[item] === '');
       if (dataIsEmpty.length === 0) {
@@ -126,8 +126,7 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            // 成功之後，就要告訴購物車的 Modal 要清空
-            this.emitter.emit('clearCartList');
+            emitter.emit('clearCartList');
             const { orderId } = response.data;
             this.$router.push(`/order/${orderId}`);
           }
@@ -150,53 +149,3 @@ export default {
   },
 };
 </script>
-<style lang="sass" scoped>
-.user_order_info_wrapper
-  padding: 3rem
-  border: 1px solid #d2d2d2
-  border-radius: 1rem
-  background: #fafafa
-  .container
-    ul
-      display: flex
-      flex-direction: column
-      li
-        display: flex
-        flex-direction: column
-        margin: 0 0 20px 0
-        label
-          font-size: 16px
-          line-height: 22px
-          color: #212529
-          margin: 0 0 6px 0
-        input
-          border: 1px solid #CED4DA
-          border-radius: 4px
-          padding: 8px 12px
-          font-size: 16px
-          line-height: 22px
-        select
-          border: 1px solid #CED4DA
-          border-radius: 4px
-          padding: 8px 12px
-          font-size: 16px
-          line-height: 22px
-          color: #212529
-        .alert_msg
-          color: #C72424
-          padding: 8px 0px 0px
-    .send_user_order_info
-      background: #000
-      color: #fff
-      width: 255px
-      border-radius: 4px
-      border: none
-      padding: 10px 65px
-      font-size: 20px
-      line-height: 25px
-      display: block
-      margin: 0 auto
-      cursor: pointer
-      &:hover
-        background: #301E5F
-</style>

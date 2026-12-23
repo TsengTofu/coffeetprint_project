@@ -1,162 +1,108 @@
 <template>
-  <div class="checkout_step_wrapper container">
-    <ul class="row">
+  <div class="max-xs:mb-8">
+    <ul class="p-0 mx-auto flex">
       <li
-        class="col"
-        :class="step === 'check_cart' ? 'active' : null"
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:font-medium max-xs:p-0 max-xs:after:p-0 max-xs:after:pt-1 max-xs:after:text-[0.8rem]"
+        :class="getStepClass('check_cart')"
         style="--step: '確認品項'"
       >
-        <span class="material-icons">shopping_cart</span>
+        <span class="step-icon inline-flex items-center justify-center rounded-full w-[4.5rem] h-[4.5rem] border-2 border-border-muted m-0 shrink-0 text-base leading-[27px] max-xs:w-10 max-xs:h-10 max-xs:[&_svg]:w-[1.2rem] max-xs:[&_svg]:h-[1.2rem]">
+          <Check v-if="isCompleted('check_cart')" :size="28" />
+          <ShoppingCart v-else :size="28" />
+        </span>
       </li>
-      <li style="--step: '確認品項'">
+      <li
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:opacity-0 max-xs:p-0 max-xs:w-[10%] max-xs:after:p-0 max-xs:after:h-[0.8rem]"
+        style="--step: '確認品項'"
+      >
         <div
-          class="line"
-          :class="step === 'check_cart' ? 'active' : null"
+          class="w-full h-[2px] bg-border-muted block"
+          :class="isPast('check_cart') ? 'bg-brand' : ''"
         ></div>
       </li>
       <li
-        class="col"
-        :class="step === 'order_info' ? 'active' : null"
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:font-medium max-xs:p-0 max-xs:after:p-0 max-xs:after:pt-1 max-xs:after:text-[0.8rem]"
+        :class="getStepClass('order_info')"
         style="--step: '填寫資料'"
       >
-        <span class="material-icons">format_list_bulleted</span>
+        <span class="step-icon inline-flex items-center justify-center rounded-full w-[4.5rem] h-[4.5rem] border-2 border-border-muted m-0 shrink-0 text-base leading-[27px] max-xs:w-10 max-xs:h-10 max-xs:[&_svg]:w-[1.2rem] max-xs:[&_svg]:h-[1.2rem]">
+          <Check v-if="isCompleted('order_info')" :size="28" />
+          <List v-else :size="28" />
+        </span>
       </li>
-      <li style="--step: '確認結帳'">
+      <li
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:opacity-0 max-xs:p-0 max-xs:w-[10%] max-xs:after:p-0 max-xs:after:h-[0.8rem]"
+        style="--step: '確認結帳'"
+      >
         <div
-          class="line"
-          :class="step === 'order_info' ? 'active' : null"
+          class="w-full h-[2px] bg-border-muted block"
+          :class="isPast('order_info') ? 'bg-brand' : ''"
         ></div>
       </li>
       <li
-        class="col"
-        :class="step === 'order_payment' ? 'active' : null"
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:font-medium max-xs:p-0 max-xs:after:p-0 max-xs:after:pt-1 max-xs:after:text-[0.8rem]"
+        :class="getStepClass('order_payment')"
         style="--step: '確認結帳'"
       >
-        <span class="material-icons">local_post_office</span>
+        <span class="step-icon inline-flex items-center justify-center rounded-full w-[4.5rem] h-[4.5rem] border-2 border-border-muted m-0 shrink-0 text-base leading-[27px] max-xs:w-10 max-xs:h-10 max-xs:[&_svg]:w-[1.2rem] max-xs:[&_svg]:h-[1.2rem]">
+          <Check v-if="isCompleted('order_payment')" :size="28" />
+          <Mail v-else :size="28" />
+        </span>
       </li>
-      <li style="--step: '訂購成功'">
-        <div
-          class="line"
-          :class="step === 'order_payment' ? 'active' : null"
-        ></div>
-      </li>
-      <li class="col"
-      :class="step === 'order_complete' ? 'active' : null"
+      <li
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:opacity-0 max-xs:p-0 max-xs:w-[10%] max-xs:after:p-0 max-xs:after:h-[0.8rem]"
         style="--step: '訂購成功'"
       >
-        <span class="material-icons">done</span>
+        <div
+          class="w-full h-[2px] bg-border-muted block"
+          :class="isPast('order_payment') ? 'bg-brand' : ''"
+        ></div>
+      </li>
+      <li
+        class="flex w-1/5 flex-col items-center relative justify-center text-border-muted after:content-[var(--step)] after:block after:p-2 after:font-medium max-xs:p-0 max-xs:after:p-0 max-xs:after:pt-1 max-xs:after:text-[0.8rem]"
+        :class="getStepClass('order_complete')"
+        style="--step: '訂購成功'"
+      >
+        <span class="step-icon inline-flex items-center justify-center rounded-full w-[4.5rem] h-[4.5rem] border-2 border-border-muted m-0 shrink-0 text-base leading-[27px] max-xs:w-10 max-xs:h-10 max-xs:[&_svg]:w-[1.2rem] max-xs:[&_svg]:h-[1.2rem]"><Check :size="28" /></span>
       </li>
     </ul>
   </div>
 </template>
 
 <script>
+import { ShoppingCart, List, Mail, Check } from 'lucide-vue-next';
+
+const STEP_ORDER = ['check_cart', 'order_info', 'order_payment', 'order_complete'];
+
 export default {
   name: 'CheckoutStepComponent',
   props: {
     step: String,
   },
-  components: {},
+  components: { ShoppingCart, List, Mail, Check },
   data() {
     return {};
   },
-  mounted() {},
+  computed: {
+    currentIndex() {
+      return STEP_ORDER.indexOf(this.step);
+    },
+  },
+  methods: {
+    isCompleted(stepName) {
+      return STEP_ORDER.indexOf(stepName) < this.currentIndex;
+    },
+    isPast(stepName) {
+      return STEP_ORDER.indexOf(stepName) <= this.currentIndex;
+    },
+    getStepClass(stepName) {
+      const active = stepName === this.step;
+      const completed = this.isCompleted(stepName);
+      return {
+        'text-brand [&_.step-icon]:text-white [&_.step-icon]:bg-brand [&_.step-icon]:border-brand': active || completed,
+        '[&_.step-icon]:shadow-[0_0_0_rgba(136,102,77,0.4)] [&_.step-icon]:animate-pulse-ring': active,
+      };
+    },
+  },
 };
 </script>
-
-<style scoped lang="sass">
-.checkout_step_wrapper
-  ul
-    padding: 0px
-    margin: 0 auto
-    display: flex
-    li
-      display: flex
-      width: 20%
-      flex-direction: column
-      align-items: center
-      position: relative
-      justify-content: center
-      color: #d2d2d2
-      &:nth-child(even)
-        &:after
-          content: var(--step)
-          display: block
-          padding: .5rem
-          opacity: 0
-      &:nth-child(odd)
-        &:after
-          content: var(--step)
-          padding: .5rem
-          display: block
-          font-weight: 500
-      &.active
-        color: #88664D
-        .material-icons
-          color: #fff
-          background: #88664D
-          border: 2px solid #88664D
-          box-shadow: 0 0 0 rgba(136,102,77, 0.4)
-          animation: pulse 2s infinite
-      &:last-child
-        margin: 0px
-      span
-        font-size: 1rem
-        line-height: 27px
-        margin: 8px 0 0 0
-      p
-        font-size: 1rem
-        line-height: 22px
-      .material-icons
-        border-radius: 50%
-        width: 4.5rem
-        height: 4.5rem
-        line-height: 4rem
-        border: 2px solid #d2d2d2
-        font-size: 2rem
-        text-align: center
-        vertical-align: middle
-        margin: 0px
-.line
-  width: 100%
-  height: 2px
-  background: #d2d2d2
-  display: block
-  &.active
-    background: #88664D
-@media (max-width: 525px)
-  .checkout_step_wrapper
-    margin: 0 0 2rem 0
-    ul
-      li
-        padding: 0px
-        .material-icons
-          width: 2.5rem
-          height: 2.5rem
-          line-height: 2.5rem
-          font-size: 1.2rem
-        &:nth-child(even)
-          width: 10%
-          &:after
-            content: var(--step)
-            display: block
-            padding: 0px
-            opacity: 0
-            height: .8rem
-        &:nth-child(odd)
-          &:after
-            content: var(--step)
-            padding: 4px 0 0 0
-            display: block
-            font-weight: 500
-            font-size: .8rem
-// 動畫的部分
-@keyframes pulse
-  0%
-    box-shadow: 0 0 0 0 rgba(136,102,77, 0.4)
-  70%
-    box-shadow: 0 0 0 10px rgba(136,102,77, 0)
-  100%
-    box-shadow: 0 0 0 0 rgba(136,102,77, 0)
-
-</style>

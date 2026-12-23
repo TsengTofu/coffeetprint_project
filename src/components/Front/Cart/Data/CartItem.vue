@@ -1,10 +1,11 @@
 <template>
   <th scope="row">{{ order }}</th>
-  <td class="common_row_align">
+  <td class="common_row_align align-middle">
     <div class="image">
       <img
         :src="cart_item.product.imageUrl"
         alt="購物車單一品項的圖片"
+        class="max-w-[120px] w-full h-auto"
       >
     </div>
     <div>
@@ -12,53 +13,35 @@
         <span>{{ cart_item.product.category }}</span>
         {{ cart_item.product.title }}
       </p>
-      <button
-        type="button"
-        class="btn btn-primary"
-        data-bs-toggle="modal"
-        data-bs-target="#detailModal"
-        @click="showCafeDetail(cart_item.product.id)">
-        詳細內容
-      </button>
+      <Button size="sm" @click="showCafeDetail(cart_item.product.id)">詳細內容</Button>
     </div>
   </td>
-  <td>NT$ {{ cart_item.product.price }}</td>
-  <td>
-    <div class="input-group">
-      <button
-        type="button"
-        class="btn btn-outline-secondary"
-        @click="modifyNum('minus', cart_item.id)"
-      >
-        <span class="material-icons-round">remove</span>
-      </button>
-      <input
-        type="text"
-        class="form-control center"
-        :value="item_qty"
-        aria-label="數量">
-      <button
-        type="button"
-        class="btn btn-outline-secondary"
-        @click="modifyNum('add', cart_item.id)"
-      >
-        <span class="material-icons-round">add</span>
-      </button>
+  <td class="align-middle">NT$ {{ cart_item.product.price }}</td>
+  <td class="align-middle">
+    <div class="flex items-center">
+      <Button variant="outline" size="icon-sm" @click="modifyNum('minus', cart_item.id)">
+        <Minus :size="16" />
+      </Button>
+      <Input type="text" :value="item_qty" class="w-14 text-center" readonly aria-label="數量" />
+      <Button variant="outline" size="icon-sm" @click="modifyNum('add', cart_item.id)">
+        <Plus :size="16" />
+      </Button>
     </div>
   </td>
-  <td>NT$ {{ (item_qty * cart_item.product.price).toLocaleString() }}</td>
-  <td>
-    <button
-      type="button"
-      class="btn delete_btn"
-      @click="deleteCurrentCartItem(cart_item.id)"
-    >
-      <span class="material-icons-round">delete</span>
-    </button>
+  <td class="align-middle">NT$ {{ (item_qty * cart_item.product.price).toLocaleString() }}</td>
+  <td class="align-middle">
+    <Button variant="ghost" size="icon" class="hover:text-brand" @click="deleteCurrentCartItem(cart_item.id)">
+      <Trash2 :size="16" />
+    </Button>
   </td>
 </template>
 
 <script>
+import { Minus, Plus, Trash2 } from 'lucide-vue-next';
+import { emitter } from '@/emitter';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+
 export default {
   name: 'CartItemComponent',
   props: {
@@ -68,6 +51,9 @@ export default {
   //  TODO  但這行我不理解原因
   emits: ['getData'],
   components: {
+    Minus, Plus, Trash2,
+    Button,
+    Input,
   },
   data() {
     return {
@@ -124,7 +110,7 @@ export default {
     },
     // 點擊要秀出餐廳的詳細資訊
     showCafeDetail(productId) {
-      this.emitter.emit('showCurrentCafe', productId);
+      emitter.emit('showCurrentCafe', productId);
     },
   },
   mounted() {
@@ -138,16 +124,3 @@ export default {
   },
 };
 </script>
-
-<style scoped lang="sass">
-.delete_btn
-  &:hover
-    color: #88664D
-td
-  vertical-align: middle
-  img
-    //  TODO  這邊要回來改寬度
-    max-width: 120px
-    width: 100%
-    height: auto
-</style>

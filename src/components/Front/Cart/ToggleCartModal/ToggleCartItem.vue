@@ -1,148 +1,120 @@
 <template>
-  <div class="card mb-3">
-    <div class="card-header header_text d-flex align-items-center">
-      #{{ order }} <span>{{ cart_item.product.category }}</span>{{ cart_item.product.title }} 折價券
+  <div class="border rounded-lg mb-3 overflow-hidden">
+    <!-- 標題列 -->
+    <div class="flex items-center gap-2 px-3 py-2 bg-gray-100 border-b text-sm">
+      <span class="font-bold">#{{ order }}</span>
+      <span class="border border-black px-1.5 py-0.5 text-xs rounded">{{ cart_item.product.category }}</span>
+      {{ cart_item.product.title }} 折價券
     </div>
-    <div class="card-body">
-      <div class="row">
-        <div class="col">
+    <!-- 內容 -->
+    <div class="p-3">
+      <div class="flex gap-3">
+        <div class="w-1/2">
           <img
             :src="cart_item.product.imageUrl"
             alt="購物車單一品項的主圖"
-            :style="'width: 100%; height: auto;'"
+            class="w-full h-auto rounded"
           >
         </div>
-        <div class="col">
-          <div class="card-text card_text">
-            <p>NT$ {{ (item_qty * cart_item.product.price).toLocaleString() }}</p>
-            <div class="input-group mb-3">
-              <button
-                type="button"
-                class="btn"
-                @click="modifyNum('minus', cart_item.id)"
-              >
-                <span class="material-icons-round">remove</span>
-              </button>
-              <input
-                type="text"
-                class="form-control center"
-                :value="item_qty"
-                aria-label="數量"
-              >
-              <button
-                class="btn"
-                type="button"
-                @click="modifyNum('add', cart_item.id)"
-              >
-                <span class="material-icons-round">add</span>
-              </button>
-            </div>
-            <!-- 刪除按鈕 -->
+        <div class="w-1/2 flex flex-col justify-between">
+          <p class="font-bold text-brand mb-2">NT$ {{ (item_qty * cart_item.product.price).toLocaleString() }}</p>
+          <!-- 數量控制 -->
+          <div class="flex items-center border rounded overflow-hidden mb-2">
             <button
               type="button"
-              class="btn btn-outline-secondary"
-              @click="deleteCurrentCartItem(cart_item.id)"
+              class="px-2 py-1 hover:bg-gray-100"
+              @click="modifyNum('minus', cart_item.id)"
             >
-            刪除
-              <!-- <span class="material-icons-round">delete</span> -->
+              <Minus :size="14" />
+            </button>
+            <input
+              type="text"
+              class="w-10 text-center border-l border-r py-1 text-sm"
+              :value="item_qty"
+              aria-label="數量"
+              readonly
+            >
+            <button
+              class="px-2 py-1 hover:bg-gray-100"
+              type="button"
+              @click="modifyNum('add', cart_item.id)"
+            >
+              <Plus :size="14" />
             </button>
           </div>
+          <button
+            type="button"
+            class="px-3 py-1 border border-gray-400 text-gray-600 rounded text-sm hover:bg-gray-100"
+            @click="deleteCurrentCartItem(cart_item.id)"
+          >
+            刪除
+          </button>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'ToggleCartItemComponent',
-  props: {
-    cart_item: Object,
-    order: Number,
-  },
-  emits: ['getData'],
-  components: {},
-  data() {
-    return {
-      item_qty: '',
-    };
-  },
-  methods: {
-    // 刪除購物車其中一個
-    deleteCurrentCartItem(cartItemId) {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart/${cartItemId}`;
-      this.axios.delete(requestUrl).then((response) => {
-        const { success } = response.data;
-        if (success) {
-          this.$swal('已成功刪除！');
-          this.$emit('getData');
-        }
-      }).catch(() => {
-        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-      });
-    },
-    modifyNum(operation, cartItemId) {
-      if (operation === 'add') {
-        this.item_qty += 1;
-      } else {
-        this.item_qty -= 1;
-        if (this.item_qty === 0) {
-          //  TODO  先跳出 confirm 的視窗，然後再刪除，退出的話就不處理
-          // 用 confirmModal 去改
-          this.deleteCurrentCartItem(cartItemId);
-        }
-      }
-      this.updateCartItemNum(cartItemId);
-    },
-    updateCartItemNum(cartItemId) {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart/${cartItemId}`;
-      const data = { product_id: cartItemId, qty: this.item_qty };
-      this.axios
-        .put(requestUrl, { data })
-        .then((response) => {
-          const { success, data: responseData } = response.data;
-          if (success) {
-            this.cart_list = responseData.carts;
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          // error
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-  },
-  mounted() {
-    // 先把初始值帶到畫面上
-    this.item_qty = this.cart_item.qty;
-  },
-  watch: {
-    cart_item() {
-      this.item_qty = this.cart_item.qty;
-    },
-  },
-};
-</script>
+<script setup>
+import { ref, watch, onMounted } from 'vue';
+import { Minus, Plus } from 'lucide-vue-next';
+import axios from 'axios';
+import Swal from 'sweetalert2';
 
-<style scoped lang="sass">
-.card_text
-  display: flex
-  flex-direction: column
-  justify-content: space-between
-.header_text
-  span
-    display: flex
-    padding: .2rem .3rem
-    border: 1px solid #000
-    margin: 0 .5rem
-.card-text
-  text-align: justify
-td
-  vertical-align: middle
-  img
-    //  TODO  這邊要回來改寬度
-    max-width: 120px
-    width: 100%
-    height: auto
-</style>
+const props = defineProps({
+  cart_item: Object,
+  order: Number,
+});
+
+const emit = defineEmits(['getData']);
+
+const item_qty = ref(0);
+
+function deleteCurrentCartItem(cartItemId) {
+  const url = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart/${cartItemId}`;
+  axios.delete(url)
+    .then((response) => {
+      if (response.data.success) {
+        Swal.fire('已成功刪除！');
+        emit('getData');
+      }
+    })
+    .catch(() => {
+      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+    });
+}
+
+function modifyNum(operation, cartItemId) {
+  if (operation === 'add') {
+    item_qty.value += 1;
+  } else {
+    item_qty.value -= 1;
+    if (item_qty.value === 0) {
+      deleteCurrentCartItem(cartItemId);
+      return;
+    }
+  }
+  updateCartItemNum(cartItemId);
+}
+
+function updateCartItemNum(cartItemId) {
+  const url = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart/${cartItemId}`;
+  axios.put(url, { data: { product_id: cartItemId, qty: item_qty.value } })
+    .then((response) => {
+      if (!response.data.success) {
+        Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      }
+    })
+    .catch(() => {
+      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+    });
+}
+
+onMounted(() => {
+  item_qty.value = props.cart_item.qty;
+});
+
+watch(() => props.cart_item, () => {
+  item_qty.value = props.cart_item.qty;
+});
+</script>

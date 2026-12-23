@@ -1,18 +1,17 @@
 <template>
-  <div class="order_summary_wrapper">
-    <ul class="list-unstyled">
+  <div>
+    <ul class="list-none p-0">
       <li class="common_row_space_between">
-        <p>商品總計</p>
-        <p>NT$ <span>{{ total.toLocaleString() }}</span></p>
+        <p class="font-bold">商品總計</p>
+        <p class="font-bold">NT$ <span>{{ total.toLocaleString() }}</span></p>
       </li>
       <li class="common_row_space_between">
-        <p class="me-2">折扣代碼</p>
+        <p class="mr-2 font-bold">折扣代碼</p>
         <UseCouponComponent />
-         <!--  TODO  這邊是否要顯示相關優惠券資訊呢？ -->
       </li>
       <li class="common_row_space_between">
-        <p>總金額</p>
-        <p>NT$ <span>{{ final_total.toLocaleString() }}</span></p>
+        <p class="font-bold">總金額</p>
+        <p class="font-bold">NT$ <span>{{ final_total.toLocaleString() }}</span></p>
       </li>
     </ul>
   </div>
@@ -35,10 +34,3 @@ export default {
   },
 };
 </script>
-
-<style scoped lang="sass">
-.order_summary_wrapper
-  li
-    p
-      font-weight: bold
-</style>
