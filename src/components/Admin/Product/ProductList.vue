@@ -1,260 +1,284 @@
 <template>
-  <!--  TODO  這邊的 table 要改成用 bootstrap5 -->
-  <div class="container product_list_wrapper">
-    <div class="header">
-      <div class="left">
-        <p>產品清單</p>
-        <span><span class="material-icons-round">view_list</span></span>
+  <div class="admin-card w-full max-w-5xl">
+    <div class="flex items-center justify-between py-6 pb-4">
+      <div class="flex items-center gap-1">
+        <p class="text-brand-dark text-2xl font-extrabold m-0">產品清單</p>
+        <List class="text-brand-dark" :size="24" />
       </div>
-      <div class="right">
-          <!-- 新增產品 -->
-        <button class="add_new_product_button"
-          type="button"
-          data-bs-toggle="modal"
-          data-bs-target="#myModal"
-          @click="setStatus('post', {})"
-        >
-          <span class="material-icons-round">add</span> 新增產品
-        </button>
-      </div>
+      <Button
+        class="gap-1 rounded-full"
+        @click="setStatus('post', {})"
+      >
+        <Plus :size="14" /> 新增產品
+      </Button>
     </div>
     <!-- 搜尋與篩選 -->
-    <div class="tool_wrapper">
-      <p class="summary_text">
-        此頁有 <span>{{ productData.length }}</span> 項產品
+    <div class="flex items-center gap-6 pb-2">
+      <p class="text-sm m-0">
+        此頁有 <span class="font-bold">{{ productData.length }}</span> 項產品
       </p>
-      <div class="filter_dropdown">
-        <label for="category_filter">分類篩選：</label>
-        <select name="category_filter" id="category_filter">
-          <template
-            v-for="(item, key) in category_list"
-            :key="'item' + key"
-          >
-            <option :value="item">{{ item }}</option>
-          </template>
+      <div class="flex items-center gap-2">
+        <label for="category_filter" class="text-sm font-bold">分類篩選：</label>
+        <select
+          name="category_filter"
+          id="category_filter"
+          v-model="selectedCategory"
+          class="border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none"
+        >
+          <option v-for="(item, key) in category_list" :key="'item' + key" :value="item">
+            {{ item }}
+          </option>
         </select>
       </div>
-      <!-- 搜尋 -->
-      <div class="search_part">
-        <input type="text" placeholder="請輸入關鍵字">
-        <button type="button">
-          <span class="material-icons-round">search</span>
+      <div class="flex items-center bg-white border border-gray-200 rounded-full overflow-hidden pr-1.5">
+        <Input
+          type="text"
+          placeholder="請輸入關鍵字"
+          v-model="searchKeyword"
+          class="border-none rounded-full focus-visible:ring-0 focus-visible:ring-offset-0"
+        />
+        <button type="button" class="bg-gray-200 rounded-full w-7 h-7 flex items-center justify-center">
+          <Search :size="14" />
         </button>
       </div>
     </div>
-    <div class="table_wrapper">
-      <table>
-        <thead>
-          <tr>
-            <td width="150">分類</td>
-            <td width="100">地區</td>
-            <td width="400">產品名稱</td>
-            <td width="150">原價</td>
-            <td width="150">售價</td>
-            <td width="80">啟用</td>
-            <td width="50">編輯</td>
-            <td width="50">刪除</td>
-          </tr>
-        </thead>
-        <tbody
-          v-if="productData !== undefined &&
-          productData.length > 0"
-        >
-          <tr
-            v-for="(item, key) in productData"
-            :key="key"
-          >
-            <td>{{ item.category }}</td>
-            <td>{{ item.area }}</td>
-            <td>{{ item.title }}</td>
-            <td>
-              <span>NT$</span> {{ item.origin_price.toLocaleString() }}
-            </td>
-            <td>
-              <span>NT$</span> {{ item.price.toLocaleString() }}
-            </td>
-            <td>
-              <div class="switch">
-                <input
-                  type="checkbox"
-                  :checked="item.is_enabled"
-                  disabled
-                />
-                <span class="slider"></span>
-              </div>
-            </td>
-            <td>
-              <button
-                class="icon_btn"
-                type="button"
+    <div class="overflow-x-auto">
+    <Table class="mt-2">
+      <TableHeader>
+        <TableRow>
+          <TableHead>分類</TableHead>
+          <TableHead>地區</TableHead>
+          <TableHead>產品名稱</TableHead>
+          <TableHead>原價</TableHead>
+          <TableHead>售價</TableHead>
+          <TableHead>啟用</TableHead>
+          <TableHead>編輯</TableHead>
+          <TableHead>刪除</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <template v-if="isLoading">
+          <TableRow v-for="i in 5" :key="'sk_' + i">
+            <TableCell v-for="j in 8" :key="j">
+              <div class="h-4 bg-gray-100 rounded animate-pulse" />
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else-if="productData.length === 0">
+          <TableRow>
+            <TableCell colspan="8" class="text-center text-muted-foreground py-10 text-sm">
+              目前沒有產品資料
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else-if="filteredProductData.length === 0">
+          <TableRow>
+            <TableCell colspan="8" class="text-center text-muted-foreground py-10 text-sm">
+              目前沒有符合條件的產品
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else>
+          <TableRow v-for="(item, key) in filteredProductData" :key="key">
+            <TableCell>{{ item.category }}</TableCell>
+            <TableCell>{{ item.area }}</TableCell>
+            <TableCell>{{ item.title }}</TableCell>
+            <TableCell><span class="text-xs">NT$</span> {{ item.origin_price.toLocaleString() }}</TableCell>
+            <TableCell><span class="text-xs">NT$</span> {{ item.price.toLocaleString() }}</TableCell>
+            <TableCell>
+              <Switch :model-value="!!item.is_enabled" @update:model-value="toggleProductStatus(item, $event)" />
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="cursor-pointer"
                 @click="setStatus('put', item)"
-                data-bs-toggle="modal"
-                data-bs-target="#myModal"
               >
-                <span class="material-icons-round">edit</span>
-              </button>
-            </td>
-            <td>
-              <button
-                class="icon_btn"
-                type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#confirmModal"
-                @click="targetItem = item"
+                <Pencil :size="16" />
+              </Button>
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="cursor-pointer"
+                @click="targetItem = item; showConfirmModal = true"
               >
-                <span class="material-icons-round">delete</span>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+                <Trash2 :size="16" />
+              </Button>
+            </TableCell>
+          </TableRow>
+        </template>
+      </TableBody>
+    </Table>
     </div>
-    <!-- pagination 是為了要處理當下的頁面更新的問題 -->
     <ProductCardComponent
       ref="modal"
-      id="myModal"
-      :token="token"
+      v-model:open="showProductModal"
       :status="status"
       @emit-data="getData(current_page)"
     />
     <ConfirmModalComponent
-      ref="confirm_modal"
-      id="confirmModal"
+      v-model:open="showConfirmModal"
       @emit-delete="deleteCurrentProduct(targetId)"
     >
-      <!-- 參考文章： https://medium.com/itsems-frontend/vue-slot-21e1ec9968f8 -->
-      <!-- https://medium.com/unalai/%E8%A4%87%E7%94%A8%E5%85%83%E4%BB%B6%E7%9A%84%E5%A5%BD%E5%B9%AB%E6%89%8B-vue-slot-v-slot-scoped-slots-5364a0048ab7 -->
       <template v-slot:delete_item>
         產品：{{ targetItem.title }}
       </template>
       <template v-slot:delete_content>
-        <!-- TODO  這邊的版面要重新寫過 -->
-        <div class="img_part"></div>
-        <div class="info_detail">
-          標題名稱：<p>{{ targetItem.title }}</p>
-          分類：<p>{{ targetItem.category }}</p>
-          說明內容：<p>{{ targetItem.content }}</p>
-          產品描述：<p>{{ targetItem.description }}</p>
-          單位：<p>{{ targetItem.unit }}</p>
-          原價：<p>{{ targetItem.origin_price }}</p>
-          售價：<p>{{ targetItem.price }}</p>
-          數量：<p>{{ targetItem.num }}</p>
-          是否啟用：<p>{{ targetItem.is_enable }}</p>
+        <div class="text-sm space-y-1">
+          <p>標題名稱：{{ targetItem.title }}</p>
+          <p>分類：{{ targetItem.category }}</p>
+          <p>原價：{{ targetItem.origin_price }}</p>
+          <p>售價：{{ targetItem.price }}</p>
+          <p>數量：{{ targetItem.num }}</p>
         </div>
       </template>
     </ConfirmModalComponent>
-    <!-- Pagination -->
     <PaginationComponent
       :pagination_object="pagination"
       @emit-change-page="getData"
     />
   </div>
 </template>
+
 <script>
+import { List, Plus, Search, Pencil, Trash2 } from 'lucide-vue-next';
 import ProductCardComponent from './ProductCard.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
 import PaginationComponent from '../../Core/Modal/Pagination.vue';
+import { getAllProducts } from '@/services/api';
+import {
+  fetchAdminProducts,
+  removeAdminProduct,
+  updateAdminProduct,
+} from '@/services/productService';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Switch } from '@/components/ui/Switch';
+import {
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+} from '@/components/ui/Table';
 
 export default {
   name: 'ProductListComponent',
-  props: {
-    token: String,
-  },
   components: {
+    List, Plus, Search, Pencil, Trash2,
     ProductCardComponent,
     ConfirmModalComponent,
     PaginationComponent,
+    Button,
+    Input,
+    Switch,
+    Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+  },
+  props: {
+    token: String,
   },
   data() {
     return {
+      isLoading: true,
       productData: [],
       productString: '',
       action: '',
       targetId: '',
       targetItem: {},
       status: '',
-      pagination: {},
-      current_page: '',
-      //  TODO  這邊還沒有做完
-      // 分類的資料，這邊只做了一遍
-      category_list: [],
-      // 篩選之後要呈現的資料
+      pagination: {
+        total_pages: 0, current_page: 1, has_pre: false, has_next: false,
+      },
+      current_page: 1,
+      category_list: ['全部'],
+      selectedCategory: '全部',
+      searchKeyword: '',
       filterCafeData: [],
+      showProductModal: false,
+      showConfirmModal: false,
     };
   },
+  computed: {
+    filteredProductData() {
+      let data = this.productData;
+      if (this.selectedCategory !== '全部') {
+        data = data.filter((item) => item.category === this.selectedCategory);
+      }
+      if (this.searchKeyword.trim()) {
+        const keyword = this.searchKeyword.trim().toLowerCase();
+        data = data.filter((item) => (item.title || '').toLowerCase().includes(keyword)
+          || (item.category || '').toLowerCase().includes(keyword)
+          || (item.area || '').toLowerCase().includes(keyword));
+      }
+      return data;
+    },
+  },
   methods: {
-    // 改變傳入 Modal 的 Status
     setStatus(axiosMethod, data) {
       this.status = axiosMethod;
-      // 為什麼可以這樣寫？
       this.$refs.modal.tempProduct = JSON.parse(JSON.stringify(data));
+      this.showProductModal = true;
     },
-    // 取得所有產品的資料
     getAllCafeData() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/products/all`;
-      this.axios.get(requestUrl).then((response) => {
-        const { success, products } = response.data;
-        // 如果成功
-        if (success) {
-          // 處理分類要顯示的項目
-          products.forEach((cafe) => {
-            if (this.category_list.indexOf(cafe.category) === -1) {
-              this.category_list.push(cafe.category);
-            }
-          });
+      getAllProducts()
+        .then((response) => {
+          const { success, products } = response.data;
+          if (success) {
+            products.forEach((cafe) => {
+              if (this.category_list.indexOf(cafe.category) === -1) {
+                this.category_list.push(cafe.category);
+              }
+            });
+          }
+        }).catch(() => {
+          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        });
+    },
+    async toggleProductStatus(item, value) {
+      const updated = { ...item, is_enabled: value };
+      try {
+        const res = await updateAdminProduct(item.id, updated);
+        if (res.success) {
+          const index = this.productData.findIndex((p) => p.id === item.id);
+          if (index !== -1) this.productData[index].is_enabled = value;
+        } else {
+          this.$swal({ title: '更新失敗', icon: 'error' });
         }
-      }).catch(() => {
+      } catch {
         this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-      });
+      }
     },
-    getData(queryPage = 1 /* 預設值 */) {
-      //  TODO  待查：這邊寫小駝峰會報錯，為何？
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/admin/products?page=${queryPage}`;
-      this.axios
-        .get(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            const { products, pagination } = response.data;
-            this.productData = products;
-            this.pagination = pagination;
-            this.current_page = this.pagination.current_page;
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
-          // getData, error
+    async getData(queryPage = 1) {
+      this.isLoading = true;
+      try {
+        const data = await fetchAdminProducts(queryPage);
+        if (data.success) {
+          this.productData = data.products;
+          this.pagination = data.pagination;
+          this.current_page = data.pagination.current_page;
+        } else {
           this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-    // 刪除功能
-    deleteCurrentProduct() {
-      let newIndex = 0;
-      this.targetId = this.targetItem.id;
-      this.productData.forEach((item, key) => {
-        if (this.targetId === item.id) {
-          newIndex = key;
         }
-      });
-      this.deleteProductAPI();
-      this.productData.splice(newIndex, 1);
+      } catch {
+        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      } finally {
+        this.isLoading = false;
+      }
     },
-    deleteProductAPI() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/admin/product/${this.targetId}`;
-      this.axios
-        .delete(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            this.$swal('有正常刪除啦');
-          } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          }
-        })
-        .catch(() => {
+    async deleteCurrentProduct() {
+      this.targetId = this.targetItem.id;
+      try {
+        const data = await removeAdminProduct(this.targetId);
+        if (data.success) {
+          this.$swal('有正常刪除啦');
+          // API 成功後才更新畫面，避免競態條件
+          const newIndex = this.productData.findIndex((item) => item.id === this.targetId);
+          if (newIndex !== -1) this.productData.splice(newIndex, 1);
+        } else {
           this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
+        }
+      } catch {
+        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      }
     },
   },
   mounted() {
@@ -263,169 +287,3 @@ export default {
   },
 };
 </script>
-
-<style scoped lang="sass">
-.product_list_wrapper
-  background: #fafafa
-  padding: 0px 32px 32px
-  width: 100%
-  max-width: 1200px
-  border-radius: 16px
-  box-shadow: 2px 4px 10px rgba(#4c443a ,0.05)
-  position: relative
-  &::before
-    content: ''
-    display: block
-    width: 6px
-    height: 32px
-    background: #4c443a
-    position: absolute
-    left: 0px
-    top: 37px
-    z-index: 100
-  .header
-    display: flex
-    align-items: center
-    justify-content: space-between
-    padding: 32px 0 16px
-    .left
-      display: flex
-      align-items: center
-      span
-        margin: 0 0 0 4px
-        i
-          color: #4c443a
-      p
-        color: #4c443a
-        font-size: 24px
-        line-height: 32px
-        font-weight: 800
-        text-align: justify
-        display: flex
-        align-items: center
-        margin: 0px
-    .right
-      display: flex
-      button
-        border-radius: 24px
-        font-weight: bold
-        font-size: 16px
-        padding: 8px 16px
-        cursor: pointer
-        display: flex
-        align-items: center
-        margin: 0 0 0 8px
-      .add_new_product_button
-        border: none
-        background: #4c443a
-        color: #fff
-        i
-          color: #fff
-        &:hover
-          background: #a97f4a
-  .tool_wrapper
-    display: flex
-    align-items: center
-    padding: 0px 0px 8px
-    .summary_text
-      margin: 0px 32px 0px 0px
-    .filter_dropdown
-      margin: 0px 32px 0px 0px
-      label
-        font-weight: bold
-      select
-        border: 1px solid #ddd
-        border-radius: 20px
-        padding: 8px 16px
-        &:focus
-          outline: none
-    .search_part
-      background: #fff
-      border-radius: 20px
-      border: 1px solid #ddd
-      display: flex
-      align-items: center
-      padding: 0 6px 0 0
-      input
-        border-radius: 20px
-        border: none
-        padding: 8px 16px
-        &:focus
-          outline: none
-      button
-        padding: 4px
-        background: #ddd
-        border-radius: 50%
-        width: 30px
-        height: 30px
-        display: flex
-        align-items: center
-        border: none
-  .table_wrapper
-    width: 100%
-    margin: 0 auto
-    table
-      width: 100%
-      font-size: 16px
-      margin: 0px 0px 20px
-      text-align: justify
-      thead
-        font-weight: bold
-        tr
-          border-bottom: 1px solid #ddd
-          td
-            padding: 8px
-      tbody
-        tr
-          &:nth-child(odd)
-            background: #eee
-          td
-            padding: 8px
-            vertical-align: middle
-            .switch
-              position: relative
-              display: inline-block
-              width: 50px
-              height: 30px
-              vertical-align: middle
-              input
-                opacity: 0
-                width: 100%
-                height: 100%
-                z-index: 999
-                position: absolute
-                left: 0px
-                margin: 0px
-                &:checked + .slider
-                  background-color: #4c443a
-                  &:before
-                    transform: translateX(20px)
-                &:focus + .slider
-                  box-shadow: 0 0 1px #2196F3
-              .slider
-                position: absolute
-                cursor: pointer
-                top: 0
-                left: 0
-                right: 0
-                bottom: 0
-                background-color: #ccc
-                transition: .4s
-                border-radius: 34px
-                &:before
-                  position: absolute
-                  content: ""
-                  height: 20px
-                  width: 20px
-                  left: 5px
-                  bottom: 5px
-                  background-color: white
-                  transition: .4s
-                  border-radius: 50%
-            .icon_btn
-              background: none
-              border: none
-              &:hover
-                i
-                  color: #a97f4a
-</style>

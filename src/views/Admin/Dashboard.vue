@@ -3,7 +3,11 @@
   <AdminNavComponent
     @sign-out="signOut"
   />
-  <router-view v-if="isCheckPass"></router-view>
+  <main class="min-h-screen bg-gray-50 py-8">
+    <div class="container mx-auto px-4 md:px-6">
+      <router-view></router-view>
+    </div>
+  </main>
   <FooterComponent/>
 </template>
 
@@ -11,6 +15,8 @@
 // 引入後台共用的 Navbar
 import AdminNavComponent from '../../components/Admin/AdminNav.vue';
 import FooterComponent from '../../components/Core/Layout/Footer.vue';
+import { checkAuth, logout } from '../../services/api';
+import { authService } from '../../services/authService';
 
 export default {
   name: 'Dashboard',
@@ -19,42 +25,27 @@ export default {
     FooterComponent,
   },
   data() {
-    return {
-      isCheckPass: false,
-    };
+    return {};
   },
   methods: {
     verifyToken() {
-      const token = document.cookie.replace(/(?:(?:^|.*;\s*)HexSchoolAPIToken\s*=\s*([^;]*).*$)|^.*$/, '$1');
-      if (token) {
-        const requestUrl = `${import.meta.env.VITE_API}/api/user/check`;
-        this.axios.defaults.headers.common.Authorization = token;
-        this.axios
-          .post(requestUrl).then((response) => {
-            const { success } = response.data;
-            if (success) {
-              this.$swal('驗證成功');
-              this.isCheckPass = true;
-            } else {
-              this.isCheckPass = false;
-              this.$router.push('/login');
-            }
-          }).catch(() => {
-            // error
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-          });
-      } else {
-        this.$router.push('/login');
-      }
+      checkAuth()
+        .then((response) => {
+          if (!response.data.success) {
+            authService.clearToken();
+            this.$router.push('/login');
+          }
+        })
+        .catch(() => {
+          authService.clearToken();
+          this.$router.push('/login');
+        });
     },
     signOut() {
-      const requestUrl = `${import.meta.env.VITE_API}/logout`;
-      this.axios
-        .post(requestUrl)
+      logout()
         .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            document.cookie = 'HexSchoolAPIToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+          if (response.data.success) {
+            authService.clearToken();
             this.$router.push('/login');
           }
         })
@@ -68,4 +59,3 @@ export default {
   },
 };
 </script>
-<style lang="sass" scoped></style>

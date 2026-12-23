@@ -1,6 +1,5 @@
 <template>
   <div>
-    <p>哈囉我是後台貼文頁面</p>
     <PostListComponent />
   </div>
 </template>

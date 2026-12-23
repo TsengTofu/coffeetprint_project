@@ -1,113 +1,105 @@
 <template>
-  <div>
-    <table class="table table-striped table-hover">
-      <thead>
-        <tr>
-          <th>訂單編號</th>
-          <th>是否付款</th>
-          <th>付款日期</th>
-          <th>訂單總金額</th>
-          <!-- 訂購人跟訂購的產品資訊 -->
-          <th>詳細資訊</th>
-          <th>建立時間</th>
-          <th>編輯</th>
-          <th>刪除</th>
-        </tr>
-      </thead>
-      <tbody>
-        <template
-          v-if="order_list.length > 0"
-        >
-          <tr
+  <div class="admin-card w-full max-w-5xl">
+    <div class="overflow-x-auto">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>訂單編號</TableHead>
+          <TableHead>是否付款</TableHead>
+          <TableHead>付款日期</TableHead>
+          <TableHead>訂單總金額</TableHead>
+          <TableHead>詳細資訊</TableHead>
+          <TableHead>建立時間</TableHead>
+          <TableHead>編輯</TableHead>
+          <TableHead>刪除</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <template v-if="isLoading">
+          <TableRow v-for="i in 5" :key="'sk_' + i">
+            <TableCell v-for="j in 8" :key="j">
+              <div class="h-4 bg-gray-100 rounded animate-pulse" />
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else-if="order_list.length === 0">
+          <TableRow>
+            <TableCell colspan="8" class="text-center text-muted-foreground py-10 text-sm">
+              目前的訂單列表是空的，請多推廣自己的網站
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else>
+          <TableRow
             v-for="(order, key) in order_list"
             :key="'order_' + key"
           >
-            <td>{{ order.id }}</td>
-            <td v-if="order.is_paid">
-              <span class="material-icons-round">check_circle</span>已付款
-            </td>
-            <td v-else>
-              <span class="material-icons-round">do_not_disturb_on</span>未付款
-            </td>
-            <td v-if="order.is_paid">
+            <TableCell>{{ order.id }}</TableCell>
+            <TableCell>
+              <span :class="order.is_paid ? 'badge-paid' : 'badge-unpaid'">
+                {{ order.is_paid ? '已付款' : '未付款' }}
+              </span>
+            </TableCell>
+            <TableCell v-if="order.is_paid">
               {{ $dayjs.unix(order.paid_date).format('YYYY-MM-DD') }}
-            </td>
-            <td v-else>/</td>
-            <td>NT$ {{ order.total.toLocaleString() }}</td>
-            <td>
-              <!-- 點開可以看到訂單的詳細內容 -->
-              <button
-                type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#orderDetailModal"
+            </TableCell>
+            <TableCell v-else>/</TableCell>
+            <TableCell>NT$ {{ order.total.toLocaleString() }}</TableCell>
+            <TableCell>
+              <Button
+                size="sm"
                 @click="setStatus('get', order)"
-              >詳細內容</button>
-            </td>
-            <!-- 這段還要重新處理訂購的資料，因為他的 array object 有 key 值，要先把 key 值轉出來 -->
-            <td>{{ $dayjs.unix(order.create_at).format('YYYY-MM-DD') }}</td>
-            <!-- 編輯跟刪除 -->
-            <td>
-              <!--  FIXME  這邊要再回來改 -->
-              <button class="icon_btn"
-                type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#orderModal"
+              >詳細內容</Button>
+            </TableCell>
+            <TableCell>{{ $dayjs.unix(order.create_at).format('YYYY-MM-DD') }}</TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
                 @click="setStatus('put', order)"
               >
-                <span class="material-icons-round">edit</span>
-              </button>
-            </td>
-            <td>
-              <button class="icon_btn"
-                type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#confirmModal"
-                @click="targetItem = order"
+                <Pencil :size="16" />
+              </Button>
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                @click="targetItem = order; showConfirmModal = true"
               >
-                <span class="material-icons-round">delete</span>
-              </button>
-            </td>
-          </tr>
+                <Trash2 :size="16" />
+              </Button>
+            </TableCell>
+          </TableRow>
         </template>
-        <!-- 如果訂單列表是空的 -->
-        <template v-else>
-          目前的訂單列表是空的，請多推廣自己的網站
-        </template>
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
+    </div>
     <ConfirmModalComponent
-      ref="confirm_modal"
-      id="confirmModal"
+      v-model:open="showConfirmModal"
       @emit-delete="deleteCurrentProduct(targetId)"
     >
       <template v-slot:delete_item>
-         訂單：{{ targetItem.id }}
+        訂單：{{ targetItem.id }}
       </template>
       <template v-slot:delete_content>
-        <div class="img_part"></div>
-        <div class="info_detail">
-          <p>還沒撈資料的部分</p>
-          <br>
-          是否已付款：<p>{{ targetItem.is_paid }}</p>
-          總金額：<p>{{ targetItem.total }}</p>
-          數量：<p>{{ targetItem.num }}</p>
+        <div class="text-sm space-y-1">
+          <p>是否已付款：{{ targetItem.is_paid }}</p>
+          <p>總金額：{{ targetItem.total }}</p>
+          <p>數量：{{ targetItem.num }}</p>
         </div>
       </template>
     </ConfirmModalComponent>
-    <!-- TODO  這邊要放 emit -->
     <OrderCardComponent
       ref="order_modal"
-      id="orderModal"
+      v-model:open="showOrderModal"
       :status="status"
     />
-    <!-- 點開詳細的 popup -->
     <OrderDetailCardComponent
       ref="order_detail_modal"
-      id="orderDetailModal"
+      v-model:open="showOrderDetailModal"
       :status="status"
     />
-    <!-- Pagination -->
     <PaginationComponent
       :pagination_object="pagination"
       @emit-change-page="getData"
@@ -116,46 +108,58 @@
 </template>
 
 <script>
+import { Pencil, Trash2 } from 'lucide-vue-next';
 import OrderCardComponent from './OrderCard.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
 import PaginationComponent from '../../Core/Modal/Pagination.vue';
 import OrderDetailCardComponent from './OrderDetailCard.vue';
+import { Button } from '@/components/ui/Button';
+import {
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+} from '@/components/ui/Table';
 
 export default {
   name: 'OrderListComponent',
-  props: {
-    order_list: Array,
-    pagination: Object,
-  },
-  emits: [
-    'getOrderList',
-  ],
   components: {
+    Pencil, Trash2,
     OrderCardComponent,
     ConfirmModalComponent,
     PaginationComponent,
     OrderDetailCardComponent,
+    Button,
+    Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
   },
+  props: {
+    order_list: Array,
+    pagination: Object,
+    isLoading: { type: Boolean, default: false },
+  },
+  emits: ['getOrderList'],
   data() {
     return {
       targetItem: {},
       targetId: '',
       orderList: this.order_list,
-      // status data
       status: '',
+      showOrderModal: false,
+      showOrderDetailModal: false,
+      showConfirmModal: false,
     };
   },
   methods: {
-    // setStatus for modal
     setStatus(axiosMethod, data) {
       this.status = axiosMethod;
       this.$refs.order_modal.tempOrder = JSON.parse(JSON.stringify(data));
       this.$refs.order_detail_modal.currentOrder = JSON.parse(JSON.stringify(data));
+      if (axiosMethod === 'get') {
+        this.showOrderDetailModal = true;
+      } else if (axiosMethod === 'put') {
+        this.showOrderModal = true;
+      }
     },
     getData() {
       this.$emit('getOrderList');
     },
-    // 刪除單筆訂單
     deleteCurrentProduct() {
       let newIndex = 0;
       this.targetId = this.targetItem.id;
@@ -185,15 +189,5 @@ export default {
         });
     },
   },
-  mounted() {
-  },
 };
 </script>
-<style lang="sass" scoped>
-.icon_btn
-  background: none
-  border: none
-  &:hover
-    span
-      color: #a97f4a
-</style>

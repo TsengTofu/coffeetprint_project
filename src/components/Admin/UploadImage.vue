@@ -1,34 +1,43 @@
 <template>
-  <div>
-    <p>上傳圖片區塊</p>
-    <form enctype="multipart/form-data" method="post">
-      <input
-        type="file"
-        name="file-to-upload"
-        @change="uploadImage"
-      />
-    </form>
-    <p>網址位置</p>
+  <div class="space-y-2">
     <input
-      type="text"
-      v-model="url"
-      ref="imageUrl"
-    >
-    <button
-      type="button"
-      class="btn btn-primary"
-      @click="copyImageUrl"
-    >
-      點我複製網址
-    </button>
+      ref="fileInput"
+      type="file"
+      name="file-to-upload"
+      class="hidden"
+      @change="uploadImage"
+    />
+    <Button type="button" variant="outline" class="gap-1 w-full" @click="$refs.fileInput.click()">
+      <CloudUpload :size="14" />
+      選擇圖片上傳
+    </Button>
+    <template v-if="url">
+      <img :src="url" alt="已上傳圖片" class="w-24 h-24 object-cover rounded border" />
+      <div class="flex items-center gap-2">
+        <Input
+          type="text"
+          v-model="url"
+          ref="imageUrl"
+          class="flex-1"
+          readonly
+        />
+        <Button type="button" variant="secondary" size="sm" @click="copyImageUrl">
+          <Copy :size="14" />
+          複製網址
+        </Button>
+      </div>
+    </template>
   </div>
 </template>
 
 <script>
+import { CloudUpload, Copy } from 'lucide-vue-next';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+
 export default {
   name: 'UploadImageComponent',
-  props: {},
-  components: {},
+  components: { CloudUpload, Copy, Button, Input },
   data() {
     return {
       url: '',
@@ -56,13 +65,11 @@ export default {
         });
     },
     copyImageUrl() {
-      this.$refs.imageUrl.select();
-      this.$refs.imageUrl.setSelectionRange(0, 99999);
-      document.execCommand('copy');
+      navigator.clipboard.writeText(this.url).catch(() => {
+        this.$refs.imageUrl.$el.select();
+        document.execCommand('copy');
+      });
     },
   },
-  mounted() {},
 };
 </script>
-
-<style scoped lang="sass"></style>

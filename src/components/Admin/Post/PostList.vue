@@ -1,109 +1,144 @@
 <template>
-  <div>
-    <p>貼文的清單</p>
-    <table class="table table-striped table-hover">
-      <thead>
-        <tr>
-          <th>訂單編號</th>
-          <th>建立時間</th>
-          <th>編輯</th>
-          <th>刪除</th>
-        </tr>
-      </thead>
-      <tbody>
-        <template v-if="post_list.length > 0">
-          <tr
-            v-for="(post, key) in post_list"
-            :key="'post_' + key">
-            <td>{{ post.id }}</td>
-            <!-- <td>{{ $dayjs.unix(order.create_at).format('YYYY-MM-DD') }}</td> -->
-            <!-- 編輯這邊改成換頁面 -->
-            <td>
-              <button
-                class="icon_btn"
-                type="button"
-                @click="directToCurrentPostEdit(post.id)"
-              >
-                <span class="material-icons-round">edit</span>
-              </button>
-            </td>
-            <td>
-              <button
-                class="icon_btn"
-                type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#confirmModal"
-                @click="targetItem = post"
-              >
-                <span class="material-icons-round">delete</span>
-              </button>
-            </td>
-          </tr>
+  <div class="admin-card w-full max-w-5xl">
+    <div class="flex items-center justify-between py-6 pb-4">
+      <div class="flex items-center gap-1">
+        <p class="text-brand-dark text-2xl font-extrabold m-0">文章清單</p>
+        <FileText class="text-brand-dark" :size="24" />
+      </div>
+      <Button class="gap-1 rounded-full" @click="$router.push({ name: 'AdminPostNew' })">
+        <Plus :size="16" /> 新增文章
+      </Button>
+    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>文章編號</TableHead>
+          <TableHead>標題</TableHead>
+          <TableHead>是否公開</TableHead>
+          <TableHead>編輯</TableHead>
+          <TableHead>刪除</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <template v-if="isLoading">
+          <TableRow v-for="i in 5" :key="'sk_' + i">
+            <TableCell v-for="j in 5" :key="j">
+              <div class="h-4 bg-gray-100 rounded animate-pulse" />
+            </TableCell>
+          </TableRow>
         </template>
-      </tbody>
-    </table>
-    <button
-      class="add_new_product_button"
-      type="button"
-      data-bs-toggle="modal"
-      data-bs-target="#myModal"
-      @click="setStatus('post', {})"
+        <template v-else-if="post_list.length === 0">
+          <TableRow>
+            <TableCell colspan="5" class="text-center text-muted-foreground py-10 text-sm">
+              目前沒有文章資料
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else>
+          <TableRow
+            v-for="(post, key) in post_list"
+            :key="'post_' + key"
+          >
+            <TableCell class="text-xs text-muted-foreground">{{ post.id }}</TableCell>
+            <TableCell>{{ post.title || '(無標題)' }}</TableCell>
+            <TableCell>
+              <span :class="post.isPublic ? 'text-green-600' : 'text-gray-400'" class="text-sm">
+                {{ post.isPublic ? '公開' : '未公開' }}
+              </span>
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="cursor-pointer"
+                @click="$router.push({ name: 'AdminPostDetail', params: { id: post.id } })"
+              >
+                <Pencil :size="16" />
+              </Button>
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="cursor-pointer"
+                @click="targetItem = post; showConfirmModal = true"
+              >
+                <Trash2 :size="16" />
+              </Button>
+            </TableCell>
+          </TableRow>
+        </template>
+      </TableBody>
+    </Table>
+    <ConfirmModalComponent
+      v-model:open="showConfirmModal"
+      @emit-delete="deleteCurrentPost"
     >
-      <span class="material-icons-round">add</span> 新增產品
-    </button>
-    <PostCardComponent
-      ref="modal"
-      id="myModal"
-      :status="status"
-      :article_content="article_content"
-    />
+      <template v-slot:delete_item>文章</template>
+      <template v-slot:delete_content>
+        <p class="text-sm">{{ targetItem.title || targetItem.id }}</p>
+      </template>
+    </ConfirmModalComponent>
   </div>
 </template>
+
 <script>
-import PostCardComponent from './PostCard.vue';
+import { FileText, Plus, Pencil, Trash2 } from 'lucide-vue-next';
+import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
+import { Button } from '@/components/ui/Button';
+import {
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+} from '@/components/ui/Table';
+import { getAdminArticles } from '@/services/api';
 
 export default {
   name: 'PostListComponent',
-  props: {},
   components: {
-    PostCardComponent,
+    FileText, Plus, Pencil, Trash2,
+    ConfirmModalComponent,
+    Button,
+    Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
   },
   data() {
     return {
+      isLoading: true,
       post_list: [],
-      status: '',
-      // 暫時使用的 content
-      article_content: '',
       targetItem: {},
-      targetId: '',
+      showConfirmModal: false,
     };
   },
   methods: {
-    // 導頁
-    directToCurrentPostEdit(currentPostId) {
-      this.$router.push(`/admin/post/detail/${currentPostId}`);
-    },
     getPostList() {
-      //  TODO  這邊要記得放 page，page 的參數要改掉
-      // 取得文章列表
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/articles?page=1`;
-      this.axios.get(requestUrl)
+      this.isLoading = true;
+      getAdminArticles()
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            const { articles } = response.data;
-            this.post_list = articles;
+            this.post_list = response.data.articles;
+          }
+        })
+        .catch(() => {
+          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        })
+        .finally(() => {
+          this.isLoading = false;
+        });
+    },
+    deleteCurrentPost() {
+      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/admin/article/${this.targetItem.id}`;
+      this.axios.delete(requestUrl)
+        .then((response) => {
+          const { success, message } = response.data;
+          if (success) {
+            this.$swal(message);
+            this.getPostList();
+          } else {
+            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
           }
         })
         .catch(() => {
           this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
         });
-      // 注意：文章列表中不包含 content 屬性，請使用單筆文章 API 取得。
-    },
-    // 設定 status
-    setStatus(axiosMethod, data) {
-      this.status = axiosMethod;
-      this.$refs.modal.tempArticle = JSON.parse(JSON.stringify(data));
     },
   },
   mounted() {

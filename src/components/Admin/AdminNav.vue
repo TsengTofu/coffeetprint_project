@@ -1,69 +1,70 @@
 <template>
-  <div>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container-fluid">
-        <router-link
-          to="/admin"
-          class="nav-link">
-          後台管理
-        </router-link>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-          aria-controls="navbarNav"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav">
-            <li class="nav-item">
-              <!-- aria-current="page" 這個參數不知道是做什麼用的 -->
-              <router-link to="/admin/orders" class="nav-link">訂單</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link to="/admin/products" class="nav-link">產品</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link to="/admin/coupons" class="nav-link">優惠券</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link to="/admin/posts" class="nav-link">文章列表</router-link>
-            </li>
-            <li class="nav-item">
-              <button
-                class="btn nav-link"
-                @click="signOut"
-                type="button"
-              >
-                <span class="material-icons-round">logout</span>登出
-              </button>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-  </div>
+  <nav class="bg-gray-900 text-white relative">
+    <div class="px-4 flex items-center justify-between h-14">
+      <router-link to="/admin" class="text-white font-bold hover:text-gray-300">
+        {{ t('admin.title') }}
+      </router-link>
+      <Button
+        variant="ghost"
+        size="icon"
+        class="lg:hidden text-white hover:bg-white/20 hover:text-white"
+        @click="isMenuOpen = !isMenuOpen"
+      >
+        <Menu :size="20" />
+      </Button>
+      <ul
+        :class="[
+          'flex-col lg:flex-row gap-1',
+          isMenuOpen ? 'flex' : 'hidden lg:flex',
+          'absolute lg:static top-14 left-0 right-0 bg-gray-900 lg:bg-transparent p-4 lg:p-0 z-50 list-none m-0',
+        ]"
+      >
+        <li>
+          <router-link to="/admin" exact-active-class="bg-white/20 text-white rounded" class="block px-3 py-2 text-white hover:text-gray-300 rounded text-sm">
+            {{ t('admin.dashboard') }}
+          </router-link>
+        </li>
+        <li>
+          <router-link to="/admin/orders" class="block px-3 py-2 text-white hover:text-gray-300 rounded text-sm" active-class="bg-white/20 text-white rounded">
+            {{ t('admin.orders') }}
+          </router-link>
+        </li>
+        <li>
+          <router-link to="/admin/products" class="block px-3 py-2 text-white hover:text-gray-300 rounded text-sm" active-class="bg-white/20 text-white rounded">
+            {{ t('admin.products') }}
+          </router-link>
+        </li>
+        <li>
+          <router-link to="/admin/coupons" class="block px-3 py-2 text-white hover:text-gray-300 rounded text-sm" active-class="bg-white/20 text-white rounded">
+            {{ t('admin.coupons') }}
+          </router-link>
+        </li>
+        <li>
+          <router-link to="/admin/posts" class="block px-3 py-2 text-white hover:text-gray-300 rounded text-sm" active-class="bg-white/20 text-white rounded">
+            {{ t('admin.posts') }}
+          </router-link>
+        </li>
+        <li>
+          <Button
+            variant="ghost"
+            class="text-white hover:text-gray-300 hover:bg-white/10 gap-1 h-auto px-3 py-2 text-sm"
+            @click="emit('signOut')"
+          >
+            <LogOut :size="16" />{{ t('admin.logout') }}
+          </Button>
+        </li>
+      </ul>
+    </div>
+  </nav>
 </template>
-<script>
-export default {
-  name: 'AdminNavComponent',
-  props: {},
-  emits: [
-    'signOut',
-  ],
-  components: {},
-  data() {
-    return {};
-  },
-  methods: {
-    signOut() {
-      this.$emit('signOut');
-    },
-  },
-  mounted() {},
-};
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { Menu, LogOut } from 'lucide-vue-next';
+import { Button } from '@/components/ui/Button';
+
+const { t } = useI18n();
+const emit = defineEmits<{ signOut: [] }>();
+const isMenuOpen = ref(false);
 </script>

@@ -1,142 +1,154 @@
 <template>
-  <div>
-    <p>我是優惠券列表「清單」</p>
-    <button
-      class="btn btn-primary"
-      type="button"
-      data-bs-toggle="modal"
-      data-bs-target="#couponModal"
-      @click="setStatus('post', {})"
-    >
-    新增優惠券
-    </button>
-    <table class="table table-striped table-hover">
-      <thead>
-        <tr>
-          <!--  TODO  這邊有編輯跟刪除的 API -->
-          <th>編號</th>
-          <th>折扣碼</th>
-          <th>到期日</th>
-          <th>是否啟用</th>
-          <th>折扣百分比</th>
-          <th>標題</th>
-          <th>編輯</th>
-          <th>刪除</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="(coupon, key) in coupon_list"
-          :key="'coupon_' + key"
-        >
-          <td>{{ coupon.id }}</td>
-          <td>{{ coupon.code }}</td>
-          <td>{{ $dayjs.unix(coupon.due_date).format('YYYY-MM-DD') }}</td>
-          <!-- 是否啟用 -->
-          <!--  FIXME  這邊要記得加上樣式 -->
-          <td>
-            <div class="checkbox">
-              <div class="switch">
-                <input
-                  type="checkbox"
-                  :checked="coupon.is_enabled"
-                  disabled
-                />
-                <span class="slider"></span>
+  <div class="admin-card w-full max-w-5xl">
+    <div class="flex items-center justify-between py-6 pb-4">
+      <div class="flex items-center gap-1">
+        <p class="text-brand-dark text-2xl font-extrabold m-0">優惠券清單</p>
+        <Tag class="text-brand-dark" :size="24" />
+      </div>
+      <Button type="button" class="gap-1 rounded-full" @click="openAddModal">
+        <Plus :size="16" /> 新增優惠券
+      </Button>
+    </div>
+    <div class="overflow-x-auto">
+    <Table class="mt-2">
+      <TableHeader>
+        <TableRow>
+          <TableHead>編號</TableHead>
+          <TableHead>折扣碼</TableHead>
+          <TableHead>到期日</TableHead>
+          <TableHead>是否啟用</TableHead>
+          <TableHead>折扣百分比</TableHead>
+          <TableHead>標題</TableHead>
+          <TableHead>編輯</TableHead>
+          <TableHead>刪除</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <template v-if="isLoading">
+          <TableRow v-for="i in 5" :key="'sk_' + i">
+            <TableCell v-for="j in 8" :key="j">
+              <div class="h-4 bg-gray-100 rounded animate-pulse" />
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else-if="coupon_list.length === 0">
+          <TableRow>
+            <TableCell colspan="8" class="text-center text-muted-foreground py-10 text-sm">
+              目前沒有優惠券資料
+            </TableCell>
+          </TableRow>
+        </template>
+        <template v-else>
+          <TableRow
+            v-for="(coupon, key) in coupon_list"
+            :key="'coupon_' + key"
+          >
+            <TableCell>{{ coupon.id }}</TableCell>
+            <TableCell>{{ coupon.code }}</TableCell>
+            <TableCell>{{ $dayjs.unix(coupon.due_date).format('YYYY-MM-DD') }}</TableCell>
+            <TableCell>
+              <div class="flex items-center gap-2">
+                <Switch :model-value="!!coupon.is_enabled" disabled />
+                <span class="text-sm">是否啟用</span>
               </div>
-              <span>是否啟用</span>
-            </div>
-          </td>
-          <td>{{ coupon.percent }} %</td>
-          <td>{{ coupon.title }}</td>
-          <!-- 編輯跟刪除 -->
-          <td>
-            <button class="icon_btn"
-              type="button"
-              data-bs-toggle="modal"
-              data-bs-target="#couponModal"
-              @click="setStatus('put', coupon)"
-            >
-              <span class="material-icons-round">edit</span>
-            </button>
-          </td>
-          <!-- 刪除按鈕 -->
-          <td>
-            <button class="icon_btn"
-              type="button"
-              data-bs-toggle="modal"
-              data-bs-target="#confirmModal"
-              @click="targetItem = coupon"
-            >
-              <span class="material-icons-round">delete</span>
-            </button>
-          </td>
-        </tr>
-        <!-- 如果列表是空的 -->
-        <!-- <template v-else>
-          目前的訂單列表是空的，請多推廣自己的網站
-        </template> -->
-      </tbody>
-    </table>
+            </TableCell>
+            <TableCell>{{ coupon.percent }} %</TableCell>
+            <TableCell>{{ coupon.title }}</TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                @click="setStatus('put', coupon)"
+              >
+                <Pencil :size="16" />
+              </Button>
+            </TableCell>
+            <TableCell>
+              <Button
+                variant="ghost"
+                size="icon"
+                @click="targetItem = coupon; showConfirmModal = true"
+              >
+                <Trash2 :size="16" />
+              </Button>
+            </TableCell>
+          </TableRow>
+        </template>
+      </TableBody>
+    </Table>
+    </div>
     <CouponCardComponent
       ref="modal"
+      v-model:open="showCouponModal"
       :status="status"
-      id="couponModal"
       :getCouponList="getCouponList"
     />
     <ConfirmModalComponent
-      ref="confirm_modal"
-      id="confirmModal"
+      v-model:open="showConfirmModal"
       @emit-delete="deleteCurrentCoupon"
     >
       <template v-slot:delete_item></template>
       <template v-slot:delete_content>
-        <div class="img_part"></div>
-        <div class="info_detail">
-          <!-- 這邊是內容 -->
-        </div>
+        <div></div>
       </template>
     </ConfirmModalComponent>
     <PaginationComponent
       :pagination_object="pagination"
+      @emit-change-page="$emit('emit-get-coupons')"
     />
   </div>
 </template>
+
 <script>
+import { Tag, Plus, Pencil, Trash2 } from 'lucide-vue-next';
 import PaginationComponent from '../../Core/Modal/Pagination.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
 import CouponCardComponent from './CouponCard.vue';
+import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Switch';
+import {
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+} from '@/components/ui/Table';
 
 export default {
   name: 'CouponListComponent',
+  components: {
+    Tag, Plus, Pencil, Trash2,
+    PaginationComponent,
+    ConfirmModalComponent,
+    CouponCardComponent,
+    Button,
+    Switch,
+    Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+  },
   props: {
     coupon_list: Array,
     pagination: Object,
     getCouponList: Function,
+    isLoading: { type: Boolean, default: false },
   },
-  emits: [
-    'emit-get-coupons',
-  ],
-  components: {
-    PaginationComponent,
-    ConfirmModalComponent,
-    CouponCardComponent,
-  },
+  emits: ['emit-get-coupons'],
   data() {
     return {
       targetId: '',
       targetItem: {},
+      status: '',
+      showCouponModal: false,
+      showConfirmModal: false,
     };
   },
   methods: {
-    //  TODO  這邊要看一下 SetStatus
-    // 改變傳入 Modal 的 Status
+    openAddModal() {
+      this.setStatus('post', {});
+      this.showCouponModal = true;
+    },
     setStatus(axiosMethod, data) {
       this.status = axiosMethod;
-      // 為什麼可以這樣寫？
       this.$refs.modal.tempCoupon = JSON.parse(JSON.stringify(data));
+      if (axiosMethod === 'put') {
+        this.showCouponModal = true;
+      }
     },
-    // FIXME  查一下原本這支 function：deleteCurrentProduct 有必要的話再加回來
     deleteCurrentCoupon() {
       this.targetId = this.targetItem.id;
       const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/admin/coupon/${this.targetId}`;
@@ -145,7 +157,6 @@ export default {
           const { success, message } = response.data;
           if (success) {
             this.$swal(message);
-            // 通知外層要更新畫面
             this.$emit('emit-get-coupons');
           }
         })
@@ -154,56 +165,5 @@ export default {
         });
     },
   },
-  mounted() {
-  },
 };
 </script>
-<style lang="sass" scoped>
-.checkbox
-  // 這段開始是 switch 按鈕
-  justify-content: flex-start
-  align-items: center
-  span
-    padding: 0 0 0 8px
-  .switch
-    position: relative
-    display: inline-block
-    width: 40px
-    height: 20px
-    vertical-align: middle
-    input
-      opacity: 0
-      width: 100%
-      height: 100%
-      z-index: 999
-      position: absolute
-      left: 0px
-      margin: 0px
-      &:checked + .slider
-        background-color: #4c443a
-        &:before
-          transform: translateX(20px)
-      &:focus + .slider
-        box-shadow: 0 0 1px #2196F3
-    .slider
-      position: absolute
-      cursor: pointer
-      top: 0
-      left: 0
-      right: 0
-      bottom: 0
-      background-color: #ccc
-      transition: .4s
-      border-radius: 34px
-      &:before
-        position: absolute
-        content: ""
-        height: 14px
-        width: 14px
-        left: 3px
-        bottom: 3px
-        background-color: white
-        transition: .4s
-        border-radius: 50%
-        // 結束
-</style>

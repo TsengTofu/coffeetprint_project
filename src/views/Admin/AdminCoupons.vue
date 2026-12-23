@@ -1,10 +1,10 @@
 <template>
   <div>
-    <p>哈囉我是後台優惠券列表頁</p>
     <CouponListComponent
       :coupon_list="coupon_list"
       :pagination="pagination"
       :getCouponList="getCouponList"
+      :is-loading="isLoading"
       @emit-get-coupons="getCouponList"
     />
   </div>
@@ -20,16 +20,14 @@ export default {
   },
   data() {
     return {
-      // 把撈到的優惠券列表抓出來
+      isLoading: true,
       coupon_list: [],
-      // 跟換頁相關操作
       pagination: {},
     };
   },
   methods: {
-    // 全部的優惠券列表
     getCouponList() {
-      //  TODO  頁碼要改 ${page};
+      this.isLoading = true;
       const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/admin/coupons?page=1`;
       this.axios.get(requestUrl).then((response) => {
         const { success } = response.data;
@@ -40,6 +38,8 @@ export default {
         }
       }).catch(() => {
         this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      }).finally(() => {
+        this.isLoading = false;
       });
     },
   },
