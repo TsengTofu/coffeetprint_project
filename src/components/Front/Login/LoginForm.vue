@@ -1,291 +1,102 @@
 <template>
-  <div class="container d-flex flex-column align-items-center justify-content-center">
-    <div class="row login_form_wrapper">
-      <div class="col-md-6 img_wrapper">
-        <div class="content"></div>
-        <div class="welcome_text">
-          <p>WELCOME!</p>
-          <span>
-            Please Login <span class="material-icons-round">double_arrow</span>
+  <div class="max-w-[800px] h-screen flex flex-col items-center justify-center">
+    <div
+      class="flex flex-col md:flex-row w-full min-h-[400px] bg-surface-subtle rounded-2xl text-lg font-normal shadow-[2px_4px_10px_rgba(76,68,58,0.05)] overflow-hidden"
+    >
+      <div class="w-full md:w-1/2 h-48 md:h-[400px] block overflow-hidden relative p-0">
+        <div
+          class="peer block w-full h-full bg-[url('@/assets/images/login_bg.jpg')] bg-cover transition-all duration-500 relative hover:scale-105 after:content-[''] after:block after:bg-brand-dark after:opacity-0 after:w-full after:h-full after:transition-all after:duration-500 after:absolute after:inset-0 hover:after:opacity-50"
+        ></div>
+        <div
+          class="flex flex-col items-start absolute z-[100] text-[2.5rem] py-4 px-[45px] font-black top-6 text-white m-0 opacity-0 -translate-x-[100px] transition-all duration-500 peer-hover:translate-x-0 peer-hover:opacity-100"
+        >
+          <p class="m-0 mb-2">WELCOME!</p>
+          <span class="text-[1.2rem]">
+            Please Login <ChevronsRight :size="20" />
           </span>
         </div>
       </div>
-      <form class="col-md-6 login_form" @submit="loginSystem">
+      <form class="w-full md:w-1/2 pt-8 px-8 box-border" @submit.prevent="loginSystem">
         <!-- @submit 同時可以兼顧 @keyup.enter + 按鈕點擊 -->
-        <ul>
-          <li>
+        <ul class="flex flex-col w-full p-0 m-0">
+          <li class="w-full flex flex-col-reverse mb-4">
             <input
               id="email_account"
               type="email"
               placeholder="請輸入帳號"
               v-model="userEmailAccount"
+              class="peer border border-[#ddd] rounded-lg py-2 px-4 text-lg transition-all duration-500 text-brand-dark focus:outline-none focus:border-[#cabaa7] focus:bg-[#f5f1ed]"
             />
-            <label for="email_account">
-              <span class="material-icons-round">account_circle</span>帳號
-              <p class="error_msg"></p>
+            <label
+              for="email_account"
+              class="mb-2 flex items-center font-medium text-base transition-all duration-500 peer-focus:text-[#ad9272]"
+            >
+              <UserCircle :size="20" />帳號
+              <p class="text-[#c38536] text-xs font-bold text-left leading-4 my-4"></p>
             </label>
           </li>
-          <li>
+          <li class="w-full flex flex-col-reverse mb-4">
             <input
               id="password_value"
               type="password"
               placeholder="請輸入密碼"
               v-model="userPassword"
+              class="peer border border-[#ddd] rounded-lg py-2 px-4 text-lg transition-all duration-500 text-brand-dark focus:outline-none focus:border-[#cabaa7] focus:bg-[#f5f1ed]"
             />
-            <label for="password_value">
-              <span class="material-icons-round">lock</span> 密碼
+            <label
+              for="password_value"
+              class="mb-2 flex items-center font-medium text-base transition-all duration-500 peer-focus:text-[#ad9272]"
+            >
+              <Lock :size="20" /> 密碼
             </label>
           </li>
-          <li class="remember_me">
-              <label for="remember_me">記住我的帳號
-                <input id="remember_me" type="checkbox" />
-                <span></span>
+          <li class="w-full flex flex-row items-center mb-4">
+              <label
+                for="remember_me"
+                class="m-0 block relative pl-8 cursor-pointer select-none leading-[22px] text-brand-dark"
+              >記住我的帳號
+                <input
+                  id="remember_me"
+                  type="checkbox"
+                  class="peer mr-2 absolute opacity-0 cursor-pointer h-full w-full left-0 top-0"
+                />
+                <span
+                  class="absolute top-0 left-0 h-[22px] w-[22px] bg-[#eee] rounded peer-checked:bg-hover-brand after:content-[''] after:absolute after:hidden after:left-2 after:top-1 after:w-[7px] after:h-[11px] after:border-white after:border-t-0 after:border-r-[3px] after:border-b-[3px] after:border-l-0 after:border-solid after:rotate-45 peer-checked:after:block"
+                ></span>
               </label>
           </li>
         </ul>
         <button
-          class="login_btn"
+          class="bg-brand-dark border-none rounded-lg text-white w-full text-xl font-bold py-[15px] cursor-pointer hover:bg-hover-brand"
           type="button"
           @click="loginSystem"
         >
           登入
         </button>
-        <p class="error_msg" v-html="errorMsg"></p>
+        <p class="text-[#c38536] text-xs font-bold text-left leading-4 my-4" v-html="authStore.error"></p>
       </form>
     </div>
-    <p class="copyright">© 2021~∞ - 六角學院 - Tofu Tseng</p>
+    <p class="m-4 text-brand-dark text-sm font-normal">© 2021~∞ - 六角學院 - Tofu Tseng</p>
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { ChevronsRight, UserCircle, Lock } from 'lucide-vue-next';
+import { useAuthStore } from '@/stores/auth';
 
-export default {
-  name: 'LoginFormComponent',
-  components: {
-  },
-  data() {
-    return {
-      userEmailAccount: '',
-      userPassword: '',
-      errorMsg: '',
-    };
-  },
-  methods: {
-    loginSystem() {
-      const isPass = this.checkIsEmpty();
-      if (isPass) {
-        const postData = { username: this.userEmailAccount, password: this.userPassword };
-        this.sendLoginRequest(postData);
-      }
-    },
-    // 確認是否為空值
-    checkIsEmpty() {
-      //  TODO  後續要針對不同的空值狀態給錯誤訊息
-      return true;
-    },
-    // SendLoginRequest
-    sendLoginRequest(data) {
-      const requestUrl = `${import.meta.env.VITE_API}/admin/signin`;
-      this.axios
-        .post(requestUrl, data)
-        .then((response) => {
-          const {
-            token, expired, success, message, error,
-          } = response.data;
-          //  message, error
-          // 拿到 Token & Expired 之後
-          if (success) {
-            // 存到 Cookie
-            document.cookie = `HexSchoolAPIToken=${token};expires=${new Date(expired)}; path=/`;
-            this.$router.push('/admin'); //  TODO  找看看有沒有其他方式
-          } else {
-            this.errorMsg = `<span>${message}！請檢查帳號或密碼，重新登入。<br>${error.message}</span>`;
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-  },
-};
+const router = useRouter();
+const authStore = useAuthStore();
+
+const userEmailAccount = ref('');
+const userPassword = ref('');
+
+async function loginSystem() {
+  if (!userEmailAccount.value || !userPassword.value) return;
+  const success = await authStore.login(userEmailAccount.value, userPassword.value);
+  if (success) {
+    router.push('/admin');
+  }
+}
 </script>
-
-<style scoped lang="sass">
-.container
-  max-width: 800px
-  height: 100vh
-  .copyright
-    margin: 1rem
-    color: #4c443a
-    font-size: 14px
-    font-weight: 400
-  .login_form_wrapper
-    display: flex
-    width: 100%
-    min-height: 400px
-    background: #fafafa
-    border-radius: 16px
-    font-size: 18px
-    font-weight: 400
-    box-shadow: 2px 4px 10px rgba(#4c443a ,0.05)
-    overflow: hidden
-    .img_wrapper
-      // width: 60%
-      height: 400px
-      display: block
-      overflow: hidden
-      position: relative
-      padding: 0px
-      .welcome_text
-        display: flex
-        flex-direction: column
-        align-items: flex-start
-        position: absolute
-        z-index: 100
-        font-size: 2.5rem
-        padding: 16px 45px
-        font-weight: 900
-        top: 24px // 暫時
-        color: #fff
-        margin: 0px
-        opacity: 0
-        transform: translateX(-100px)
-        transition: all .5s
-        p
-          margin: 0px 0px 8px
-        span
-          font-size: 1.2rem
-          i
-            color: #fff
-      .content
-        display: block
-        width: 100%
-        height: 100%
-        background: url('../../../assets/images/login_bg.jpg')
-        background-size: cover
-        transition: all .5s
-        &::after
-          content: ''
-          display: block
-          background: #4c443a
-          opacity: 0
-          width: 100%
-          height: 100%
-          transition: all .5s
-        &:hover
-          transform: scale(1.05)
-          ~.welcome_text
-            transform: translateX(0px)
-            opacity: 1
-          &::after
-            opacity: .5
-    .login_form
-      // width: 40%
-      padding: 2rem 2rem 0
-      box-sizing: border-box
-      ul
-        display: flex
-        flex-direction: column
-        width: 100%
-        padding: 0px
-        margin: 0px
-        li
-          width: 100%
-          display: flex
-          flex-direction: column-reverse
-          margin: 0 0 16px 0
-          // 記得我 Checkbox
-          &.remember_me
-            display: flex
-            flex-direction: row
-            align-items: center
-            label
-              margin: 0px
-              display: block
-              position: relative
-              padding-left: 32px
-              cursor: pointer
-              user-select: none
-              line-height: 22px
-              color: #4c443a
-              input
-                margin: 0 8px 0 0
-                position: absolute
-                opacity: 0
-                cursor: pointer
-                height: 100%
-                width: 100%
-                left: 0px
-                top: 0px
-                &:checked
-                  ~ span
-                    background-color: #a97f4a
-                    &::after
-                      display: block
-              span
-                position: absolute
-                top: 0
-                left: 0
-                height: 22px
-                width: 22px
-                background-color: #eee
-                border-radius: 4px
-                &::after
-                  content: ""
-                  position: absolute
-                  display: none
-                  left: 8px
-                  top: 4px
-                  width: 7px
-                  height: 11px
-                  border: solid white
-                  border-width: 0 3px 3px 0
-                  -webkit-transform: rotate(45deg)
-                  -ms-transform: rotate(45deg)
-                  transform: rotate(45deg)
-                  // 記得我 Checkbox
-          label
-            margin: 0 0 8px 0
-            display: flex
-            align-items: center
-            font-weight: 500
-            font-size: 16px
-            transition: all .5s
-            i
-              margin: 0 2px 0 0
-              font-size: 20px !important
-          input
-            border: 1px solid #ddd
-            border-radius: 8px
-            padding: 8px 16px
-            font-size: 18px
-            transition: all .5s
-            color: #4c443a
-            &:focus
-              outline: none
-              border: 1px solid #cabaa7
-              background: #f5f1ed
-              ~ label
-                color: #ad9272
-                i
-                  color: #ad9272
-      .login_btn
-        background: #4c443a
-        border: none
-        border-radius: 8px
-        color: #fff
-        width: 100%
-        font-size: 20px
-        font-weight: bold
-        padding: 15px 0
-        cursor: pointer
-        &:hover
-          background: #a97f4a
-      .error_msg
-        color: #c38536
-        font-size: 12px
-        font-weight: bold
-        text-align: left
-        line-height: 16px
-        margin: 1rem 0px
-</style>

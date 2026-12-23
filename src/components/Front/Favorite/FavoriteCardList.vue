@@ -1,12 +1,13 @@
 <template>
-  <div class="container-md">
-    <div class="row">
+  <div class="container mx-auto">
+    <TransitionGroup name="fav" tag="div" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
       <FavoriteCardComponent
         v-for="(cafe, key) in final_cafe_list"
-        :key="'cafe_' + key"
+        :key="cafe.id"
         :cafe="cafe"
+        :index="key"
       />
-    </div>
+    </TransitionGroup>
   </div>
 </template>
 
@@ -21,12 +22,21 @@ export default {
   components: {
     FavoriteCardComponent,
   },
-  data() {
-    return {};
-  },
 };
 </script>
 
-<style lang="sass" scoped>
-
+<style scoped>
+.fav-move,
+.fav-enter-active,
+.fav-leave-active {
+  transition: all 0.3s ease;
+}
+.fav-enter-from {
+  opacity: 0;
+  transform: translateY(12px) scale(0.95);
+}
+.fav-leave-to {
+  opacity: 0;
+  transform: scale(0.85);
+}
 </style>

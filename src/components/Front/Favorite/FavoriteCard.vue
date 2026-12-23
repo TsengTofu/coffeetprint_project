@@ -1,214 +1,104 @@
 <template>
-  <div class="col-md-4 mb-5">
-    <div class="card" @click="addToCart(cafe.id)">
-      <div class="card-body">
-        <div
-          class="image col-9"
-          :style="{ backgroundImage: 'url(' + cafe.imageUrl + ')' }"
-        >
-        </div>
-        <ul>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-          <li></li>
-        </ul>
-        <div class="content col-3">
-          <a
-            class="dot_button"
-          >
-          </a>
-        </div>
-        <div class="text_block">
-          <p>
-            <span class="material-icons-round">place</span> {{ cafe.area }}
-          </p>
-          <h5 class="card_title d-flex align-items-center">
-            {{ cafe.title }}
-            <span class="material-icons-round">add_circle</span>
-          </h5>
-        </div>
-      </div>
-      <a
-        class="remove_button"
+  <div
+    class="relative rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 bg-white cursor-pointer group animate-fade-in-up"
+    :class="tiltClass"
+    :style="{ animationDelay: index * 70 + 'ms' }"
+    @click="addToCart(cafe.id)"
+  >
+    <!-- 圖片 -->
+    <div class="relative h-[180px] overflow-hidden">
+      <div
+        class="w-full h-full bg-cover bg-center scale-100 group-hover:scale-110 transition-transform duration-500"
+        :style="{ backgroundImage: 'url(' + cafe.imageUrl + ')' }"
+      ></div>
+      <!-- 分類圖示 -->
+      <span :class="['absolute top-2 left-2 flex items-center justify-center w-8 h-8 rounded-full text-white shadow-sm', accentClass]">
+        <Utensils v-if="cafe.category === '餐廳'" :size="15" />
+        <Coffee v-else :size="15" />
+      </span>
+      <!-- 移除按鈕 -->
+      <button
+        type="button"
+        class="absolute top-2 right-2 bg-white/80 hover:bg-white rounded-full p-1 transition-colors"
         @click.stop="removeFromFavoriteList(cafe.id)"
+        aria-label="移除收藏"
       >
-        <span class="material-icons-round">clear</span>
-      </a>
+        <X class="text-gray-500" :size="18" />
+      </button>
+    </div>
+
+    <!-- 文字區 -->
+    <div class="p-3">
+      <p class="flex items-center text-xs text-gray-500 mb-1 m-0">
+        <MapPin class="mr-0.5" :size="14" />
+        台灣｜{{ cafe.area }}
+      </p>
+      <h5 class="font-bold text-[15px] text-brand-dark m-0 line-clamp-1">{{ cafe.title }}</h5>
+      <div class="flex items-center justify-between mt-2">
+        <p class="text-xs text-gray-500 m-0">
+          NT$ <span class="font-bold text-brand">{{ cafe.price?.toLocaleString() }}</span>
+        </p>
+        <span class="text-xs font-semibold text-brand flex items-center gap-0.5 group-hover:gap-1.5 transition-all">
+          加入購物車
+          <ShoppingCart :size="14" />
+        </span>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+import { X, MapPin, ShoppingCart, Utensils, Coffee } from 'lucide-vue-next';
+import { emitter } from '@/emitter';
+
+const TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', 'rotate-0'];
+const ACCENTS = ['bg-brand', 'bg-accent-green', 'bg-explore'];
+
 export default {
   name: 'FavoriteCardComponent',
+  components: { X, MapPin, ShoppingCart, Utensils, Coffee },
   props: {
     cafe: Object,
+    index: { type: Number, default: 0 },
   },
-  components: {},
   data() {
     return {
       isProcess: false,
     };
   },
+  computed: {
+    tiltClass() {
+      return `${TILTS[this.index % TILTS.length]} hover:rotate-0 hover:-translate-y-1`;
+    },
+    accentClass() {
+      return ACCENTS[this.index % ACCENTS.length];
+    },
+  },
   methods: {
-    // 加入購物車的按鈕
     addToCart(id) {
-      if (this.isProcess) {
-        return;
-      }
+      if (this.isProcess) return;
       this.isProcess = true;
       const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart`;
       this.axios
-        .post(requestUrl, {
-          data: {
-            product_id: id,
-            qty: 1,
-          },
-        })
+        .post(requestUrl, { data: { product_id: id, qty: 1 } })
         .then((response) => {
           const { success } = response.data;
           if (success) {
             this.$swal('成功加入購物車！');
-            this.emitter.emit('updateCartList');
-            this.isProcess = false;
+            emitter.emit('updateCartList');
           } else {
             this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
           }
+          this.isProcess = false;
         })
         .catch(() => {
           this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          this.isProcess = false;
         });
     },
     removeFromFavoriteList(id) {
-      this.emitter.emit('updateFavoriteList', id);
+      emitter.emit('updateFavoriteList', id);
     },
   },
 };
 </script>
-
-<style lang="sass" scoped>
-.card
-  height: 160px
-  overflow: hidden
-  border: none
-  &:hover
-    .card-body
-      .image
-        filter: grayscale(0)
-      .content
-        .dot_button
-          transform: scale(18)
-      .text_block
-        .card_title
-          span
-            opacity: 1
-            transform: scale(1)
-  .remove_button
-    position: absolute
-    padding: 1rem
-    right: 0px
-    top: 0px
-    color: #fff
-    cursor: pointer
-  .card-body
-    position: relative
-    &:before
-      content: ""
-      z-index: 99
-      position: absolute
-      top: -10px
-      left: 32px
-      display: block
-      width: 16px
-      height: 16px
-      border-radius: 16px
-      background-color: #f0ebe5
-    &:after
-      content: ""
-      z-index: 99
-      position: absolute
-      bottom: -10px
-      left: 32px
-      display: block
-      width: 16px
-      height: 16px
-      border-radius: 16px
-      background-color: #f0ebe5
-    ul
-      z-index: 99
-      position: absolute
-      left: 7px
-      top: 5px
-      list-style-type: none
-      li
-        width: 2px
-        height: 2px
-        border-radius: 2px
-        margin: 6px 0
-        background-color: #fff
-    .image
-      position: absolute
-      height: 100%
-      background-position: center
-      background-size: cover
-      top: 0px
-      left: 0px
-      bottom: 0px
-      filter: grayscale(.5)
-      transition: all .5s
-    .content
-      background: #fff
-      position: absolute
-      top: 0px
-      bottom: 0px
-      right: 0px
-      .dot_button
-        width: 30px
-        height: 30px
-        background: #88664d
-        border-radius: 50%
-        transition: all .5s
-        mix-blend-mode: multiply
-        position: absolute
-        will-change: opacity
-        bottom: 1rem
-        cursor: pointer
-    .text_block
-      position: absolute
-      bottom: 0px
-      right: 18%
-      p
-        text-align: left
-        margin: 0px
-        color: #fff
-        font-weight: bold
-        display: flex
-        font-size: 1rem
-      .card_title
-        font-weight: 800
-        font-size: 1.2rem
-        color: #fff
-        padding: 0px .8rem 1rem 0px
-        margin: 0px
-        span
-          margin: 0 0 0 .6rem
-          transform: scale(0)
-          opacity: 0
-          transition: all .5s
-          font-size: 2rem
-</style>

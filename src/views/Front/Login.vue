@@ -7,6 +7,7 @@
 
 <script>
 import LoginFormComponent from '../../components/Front/Login/LoginForm.vue';
+import { authService } from '../../services/authService';
 
 export default {
   name: 'Login',
@@ -18,11 +19,9 @@ export default {
     return {};
   },
   mounted() {
-    const token = document.cookie.replace(/(?:(?:^|.*;\s*)HexSchoolAPIToken\s*=\s*([^;]*).*$)|^.*$/, '$1');
-    if (token) {
+    if (authService.isLoggedIn()) {
       this.$router.push('/admin');
     }
   },
 };
 </script>
-<style lang="sass" scoped></style>

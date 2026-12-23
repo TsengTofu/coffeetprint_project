@@ -1,12 +1,16 @@
 <template>
-  <div class="about_wrapper">
-    <div class="container-sm">
-      <div class="row">
-        <div class="bg_cover_no_fixed landing_page col-md-7"></div>
-        <div class="intro_block col-md-4 ms-md-10 mb-5">
-          <div class="intro_description">
+  <div class="bg-surface-flat">
+    <!-- 滿版 Hero -->
+    <div
+      class="bg-[url('@/assets/images/about_us_bg.jpg')] bg-cover bg-center w-full min-h-[500px] flex items-center max-xs:min-h-[400px] max-xs:items-end"
+    >
+      <div class="container flex justify-end">
+        <div class="w-full md:w-[380px] max-w-full py-8">
+          <div
+            class="p-8 rounded-2xl bg-white/92 text-justify backdrop-blur-sm max-xs:rounded-b-none"
+          >
             <h3>
-              <span class="material-icons-round">near_me</span>
+              <Navigation :size="20" />
               找到屬於自己的咖啡廳
             </h3>
             <h4>
@@ -19,14 +23,14 @@
               有些人則是需要透過與生活互動<br><br>
               你是哪一種呢？<br><br>
             </p>
-            <button
-              type="button"
-              class="btn special_button"
+            <Button
+              variant="outline"
+              class="border-brand text-brand hover:bg-brand hover:text-white gap-1"
               @click="$router.push('/products')"
             >
               探索自己的小角落
-              <span class="material-icons-round">chevron_right</span>
-            </button>
+              <ChevronRight :size="20" />
+            </Button>
           </div>
         </div>
       </div>
@@ -34,56 +38,30 @@
     <FeatureIntroComponent />
     <div class="container">
       <FAQListComponent />
+      <ContactFormComponent class="mt-8" />
     </div>
   </div>
   <SubscribeComponent />
 </template>
+
 <script>
+import { Navigation, ChevronRight } from 'lucide-vue-next';
 import FeatureIntroComponent from '../../components/Front/About/Feature/FeatureIntro.vue';
-// 引入常見問題的區塊
 import FAQListComponent from '../../components/Front/About/FAQ/FAQList.vue';
 import SubscribeComponent from '../../components/Front/About/Subscribe/Subscribe.vue';
+import ContactFormComponent from '../../components/Front/About/ContactForm.vue';
+import { Button } from '@/components/ui/Button';
 
 export default {
   name: 'About',
   components: {
+    Navigation,
+    ChevronRight,
     FeatureIntroComponent,
     FAQListComponent,
     SubscribeComponent,
+    ContactFormComponent,
+    Button,
   },
-  data() {
-    return {};
-  },
-  methods: {},
-  mounted() {},
 };
 </script>
-
-<style lang="sass" scoped>
-.test
-  background: #000
-  display: block
-.special_button
-  border: 1px solid #88664D
-  background: none
-  font-weight: bold
-  padding: .5rem 1rem
-  color: #88664D
-  display: flex
-  &:hover
-    background: #88664D
-    color: #fff
-.about_wrapper
-  padding: 120px 0 0
-  background: #EBEBEB
-  .landing_page
-    background-image: url('../../../public/images/about_us_bg.jpg')
-    height: 500px
-  .intro_block
-    position: relative
-    .intro_description
-      padding: 2rem
-      border-radius: 16px
-      background: #fff
-      text-align: justify
-</style>

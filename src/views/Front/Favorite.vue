@@ -1,111 +1,55 @@
 <template>
-  <div class="wrapper container-fluid">
-    <TopBannerComponent
-      main_title="口袋清單"
-      vice_title="今天想喝咖啡還是吃早午餐呢？"
-    />
-    <div class="content">
-      <button
-        type="button"
-        class="btn btn-primary"
-        v-if="final_cafe_list.length > 0"
-        @click="clearAllFavorite"
-      >
-        清除全部收藏
-      </button>
-      <template v-if="final_cafe_list.length > 0">
-        <FavoriteCardListComponent
-          :final_cafe_list="final_cafe_list"
-        />
-      </template>
-      <template v-else>
-        <div>
-          <p>目前收藏清單是空的</p>
-          <button
-            type="button"
-            class="btn btn-primary"
-            @click="directToPage('products')"
-          >
-            去逛逛
-          </button>
-        </div>
-      </template>
+  <div class="pb-[50px] bg-bg-surface">
+    <TopBannerComponent main_title="口袋清單" vice_title="今天想喝咖啡還是吃早午餐呢？" />
+    <div class="relative z-[5] pt-[80px] pb-8">
+      <div class="container mx-auto">
+        <template v-if="favoriteStore.products.length > 0">
+          <p class="text-sm text-muted-warm mb-4 px-1">
+            共收藏 <span class="font-bold text-brand">{{ favoriteStore.products.length }}</span> 間
+          </p>
+          <FavoriteCardListComponent :final_cafe_list="favoriteStore.products" />
+          <div class="flex justify-center mt-10 pt-6 border-t border-border-muted">
+            <Button variant="outline" class="hover:border-destructive hover:text-destructive" @click="favoriteStore.clearAll()">
+              清除全部收藏
+            </Button>
+          </div>
+        </template>
+        <template v-else>
+          <div class="flex flex-col items-center justify-center py-24 text-center">
+            <img :src="emptyFavoriteImg" alt="" class="w-48 mb-4" />
+            <p class="text-lg font-semibold text-gray-500">還沒有收藏的咖啡廳</p>
+            <p class="text-sm text-gray-400 mt-1">探索各城市的咖啡廳，把喜歡的加入收藏。</p>
+            <Button class="mt-4" @click="router.push('/products')">去逛逛</Button>
+          </div>
+        </template>
+      </div>
     </div>
-    <!--  TODO  考慮看看 googleAPI，找時間研究 -->
   </div>
 </template>
 
-<script>
-import TopBannerComponent from '../../components/Core/Layout/TopBanner.vue';
-import FavoriteCardListComponent from '../../components/Front/Favorite/FavoriteCardList.vue';
-import LocalStorageSupport from '../../Support/LocalStorageSupport';
+<script setup>
+import { onMounted, onUnmounted } from "vue";
+import { useRouter } from "vue-router";
+import emptyFavoriteImg from "@/assets/images/other-illustration/girl-03.svg";
+import TopBannerComponent from "../../components/Core/Layout/TopBanner.vue";
+import FavoriteCardListComponent from "../../components/Front/Favorite/FavoriteCardList.vue";
+import { Button } from "@/components/ui/Button";
+import { useFavoriteStore } from "@/stores/favorite";
+import { emitter } from "@/emitter";
+import Swal from "sweetalert2";
 
-export default {
-  name: '',
-  components: {
-    TopBannerComponent,
-    FavoriteCardListComponent,
-  },
-  data() {
-    return {
-      favorite_cafe_list: [],
-      // 最後要渲染到畫面上的
-      final_cafe_list: [],
-    };
-  },
-  methods: {
-    getAllCafeList() {
-      const requestUrl = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/products/all`;
-      this.axios
-        .get(requestUrl)
-        .then((response) => {
-          const { success } = response.data;
-          if (success) {
-            const { products } = response.data;
-            this.final_cafe_list = products.filter((cafe) => this.favorite_cafe_list
-              .includes(cafe.id));
-          }
-        })
-        .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
-        });
-    },
-    getFavoriteCafeList() {
-      this.favorite_cafe_list = LocalStorageSupport('CoffeetPrintFavorite').getItem() || [];
-      this.getAllCafeList();
-    },
-    clearAllFavorite() {
-      LocalStorageSupport('CoffeetPrintFavorite').removeItem();
-      this.getFavoriteCafeList();
-    },
-    // 跳頁
-    directToPage(pageName) {
-      this.$router.push(`/${pageName}`);
-    },
-  },
-  created() {
-    this.emitter.on('updateFavoriteList', (id) => {
-      const order = this.favorite_cafe_list.indexOf(id);
-      this.favorite_cafe_list.splice(order, 1);
-      LocalStorageSupport('CoffeetPrintFavorite').saveItem(this.favorite_cafe_list);
-      this.$swal('已成功移除此收藏！');
-      this.getFavoriteCafeList();
-    });
-  },
-  mounted() {
-    this.getFavoriteCafeList();
-  },
-  unmounted() {
-    this.emitter.off('updateFavoriteList');
-  },
-};
+const router = useRouter();
+const favoriteStore = useFavoriteStore();
+
+onMounted(() => {
+  favoriteStore.fetchProducts();
+  emitter.on("updateFavoriteList", (id) => {
+    favoriteStore.remove(id);
+    Swal.fire("已成功移除此收藏！");
+  });
+});
+
+onUnmounted(() => {
+  emitter.off("updateFavoriteList");
+});
 </script>
-<style lang="sass" scoped>
-.wrapper
-  padding: 59px 0 50px 0
-  background: #f7f5f4
-  .content
-    position: relative
-    z-index: 5
-    padding: 2rem 0 0 0
-</style>
