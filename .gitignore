@@ -25,3 +25,6 @@ pnpm-debug.log*
 *.sln
 *.sw?
 # gsap-bonus.tgz
+
+# Claude Code
+.claude/
