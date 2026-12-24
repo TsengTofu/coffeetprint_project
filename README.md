@@ -7,6 +7,30 @@
 - 在本地端執行程式：```npm run serve```
 - 在本地端打包部署：```npm run build```
 
+## 環境變數 Environment Variables
+
+複製 `.env.example` 為 `.env` 後填入實際值。`.env` 已被 `.gitignore` 排除，請勿提交。
+
+| 變數 | 用途 |
+| --- | --- |
+| `VITE_API` | HexSchool API 服務位址 |
+| `VITE_API_PATH` | HexSchool API 路徑 |
+| `VITE_GOOGLE_MAP_API_KEY` | Google Maps 金鑰（地圖 iframe 使用） |
+| `VITE_ENABLE_GOOGLE_MAP` | 咖啡廳地圖功能開關，值為字串 `true` 才啟用 |
+| `VITE_ENABLE_GOOGLE_PHOTOS` | 咖啡廳照片功能開關，值為字串 `true` 才啟用 |
+
+### Google Maps 金鑰限制
+
+金鑰會被打包進前端輸出、等同公開，請於 Google Cloud Console 設定限制：
+
+- **Application restrictions**：選 `Websites`，加入正式站網址與 `http://localhost:*/*`
+- **API restrictions**：只開放 Maps Embed API
+
+`VITE_ENABLE_GOOGLE_PHOTOS` 預設為關閉。該功能呼叫的是 Places Photo web service
+（`maps.googleapis.com/maps/api/place/photo`），而 Google 不接受帶有 referrer 限制的金鑰
+呼叫 web service，因此加上網站限制後此功能將無法使用。要啟用請改由後端代理該請求，
+後端金鑰改採 IP 限制。
+
 ## 技術 Project Tool
 
 ### 前端
