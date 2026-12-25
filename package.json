@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "lint": "oxlint --config oxlint.json src/",
     "lint:fix": "oxlint --config oxlint.json --fix src/",
+    "check:cafes": "node --env-file=.env scripts/check-cafe-status.mjs",
     "commit": "cz"
   },
   "gitHooks": {
