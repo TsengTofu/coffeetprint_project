@@ -36,7 +36,7 @@
       </p>
 
       <h3 class="text-base font-bold text-brand-dark leading-snug mb-2 line-clamp-2">
-        {{ post.title }}
+        {{ plainTitle(post.title) }}
       </h3>
 
       <p
@@ -55,6 +55,7 @@
 </template>
 
 <script setup>
+import { plainTitle } from '@/lib/utils';
 import { computed } from 'vue';
 import dayjs from 'dayjs';
 import { FileText, CalendarDays, User, ArrowRight } from 'lucide-vue-next';

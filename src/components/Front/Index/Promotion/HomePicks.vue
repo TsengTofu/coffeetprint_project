@@ -4,9 +4,9 @@
       <SectionLabel num="01" zh="編輯嚴選" en="Editor's pick" />
 
       <div v-if="current" class="picks__grid">
-        <RouterLink :to="'/post/detail/' + current.id" class="picks__feature" :aria-label="'閱讀：' + current.title" data-aos="fade-up">
+        <RouterLink :to="'/post/detail/' + current.id" class="picks__feature" :aria-label="'閱讀：' + plainTitle(current.title)" data-aos="fade-up">
           <div class="picks__photo">
-            <img :class="{ 'is-swapping': swapping }" :src="shown.imageUrl || cafeDefaultImg" :alt="shown.title" @error="onImgError" />
+            <img :class="{ 'is-swapping': swapping }" :src="shown.imageUrl || cafeDefaultImg" :alt="plainTitle(shown.title)" @error="onImgError" />
           </div>
           <p class="picks__num" aria-hidden="true">{{ pad(shownIndex + 1) }}</p>
         </RouterLink>
@@ -23,14 +23,14 @@
               <button type="button" class="pick__main" :aria-pressed="i === index" @mouseenter="select(i)" @focus="select(i)" @click="select(i)">
                 <small>{{ pad(i + 1) }}</small>
                 <span class="pick__text">
-                  <span class="pick__title">{{ post.title }}</span>
+                  <span class="pick__title">{{ plainTitle(post.title) }}</span>
                   <span class="pick__meta">{{ plain(post.description) }}</span>
                   <span v-if="tagsOf(post).length" class="pick__tags">
                     <span v-for="tag in tagsOf(post)" :key="tag">#{{ tag }}</span>
                   </span>
                 </span>
               </button>
-              <RouterLink :to="'/post/detail/' + post.id" class="pick__go" :aria-label="'閱讀：' + post.title" :tabindex="i === index ? 0 : -1">
+              <RouterLink :to="'/post/detail/' + post.id" class="pick__go" :aria-label="'閱讀：' + plainTitle(post.title)" :tabindex="i === index ? 0 : -1">
                 <ArrowRight :size="18" />
               </RouterLink>
             </li>
@@ -52,6 +52,7 @@
 </template>
 
 <script setup>
+import { plainTitle } from '@/lib/utils';
 import { ref, computed, onMounted } from 'vue';
 import { ArrowLeft, ArrowRight } from 'lucide-vue-next';
 import axios from 'axios';
