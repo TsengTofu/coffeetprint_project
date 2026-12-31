@@ -52,6 +52,9 @@
         </div>
         <div class="promotion-pagination flex items-center justify-center gap-2 mt-6"></div>
       </div>
+      <p v-else class="rounded-2xl bg-[#F0EBE6] py-24 text-center text-[#5B5450]">
+        目前沒有推薦文章
+      </p>
     </div>
   </div>
 </template>
@@ -72,57 +75,15 @@ import CafePromotionCard from "./CafePromotionCard.vue";
 const postList = ref([]);
 const loading = ref(false);
 
-// TODO: 串接完成後移除此假資料區塊
-const MOCK_ARTICLES = [
-  {
-    id: "mock-1",
-    title: "不限時咖啡廳",
-    description:
-      "找朋友瞎聊卻找不到好地點嗎？<br>總是煩惱低消或是有沒有插座的問題嗎？<br>開會、討論報告，總是找不到適合的嗎？<br>你想要的這裡通通有～",
-    suggestion: "不限時｜不開放提前預約",
-    cafe_name: "Homey Cafe",
-    area: "台北",
-    nearby: "忠孝復興站",
-    author: "Rita Wang",
-    avatar: "https://i.pravatar.cc/150?img=47",
-    imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80",
-    tag: ["工作去處", "躲避同事", "食物美味", "pets 寵物咖啡廳"],
-    isPublic: true,
-    create_at: 1700000000,
-  },
-  {
-    id: "mock-2",
-    title: "寵物友善咖啡廳",
-    description:
-      "帶著毛孩一起來喝咖啡！<br>這裡的店員都超愛動物的～<br>寬敞的空間讓你的貓咪狗狗都能自在活動。<br>每週六還有寵物同樂會！",
-    suggestion: "寵物友善｜戶外座位區",
-    cafe_name: "Paw Coffee",
-    area: "台中",
-    nearby: "審計新村",
-    author: "Leo Chen",
-    avatar: "https://i.pravatar.cc/150?img=12",
-    imageUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80",
-    tag: ["放鬆去處", "寵物同行", "work 工作咖啡廳"],
-    isPublic: true,
-    create_at: 1700100000,
-  },
-];
-
 function getPostList() {
   loading.value = true;
   const url = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/articles?page=1`;
   axios
     .get(url)
     .then((response) => {
-      // TODO: 串接完成後移除 MOCK_ARTICLES，直接用 response.data.articles
-      postList.value = [
-        ...(response.data.articles || []),
-        // ...MOCK_ARTICLES
-      ];
+      postList.value = response.data.articles || [];
     })
     .catch(() => {
-      // TODO: 串接完成後移除 MOCK_ARTICLES fallback
-      postList.value = MOCK_ARTICLES;
       Swal.fire({ title: "出了點錯誤，請稍後再嘗試，謝謝。", icon: "error" });
     })
     .finally(() => {

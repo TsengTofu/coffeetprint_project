@@ -75,7 +75,7 @@
         </div>
         <button
           class="bg-[#4A6581] text-white rounded-full w-16 h-16 font-bold text-sm flex items-center justify-center text-center leading-tight shrink-0 hover:bg-[#3a5269] transition-colors"
-          @click="$router.push('/posts/' + post_data.id)"
+          @click="$router.push('/post/detail/' + post_data.id)"
         >
           Read<br />More
         </button>
@@ -123,7 +123,7 @@
       <h3 class="text-xl font-bold mb-3" v-html="post_data.title"></h3>
       <button
         class="bg-[#4A6581] text-white rounded-full px-6 py-2 font-bold text-sm hover:bg-[#3a5269] transition-colors"
-        @click="$router.push('/posts/' + post_data.id)"
+        @click="$router.push('/post/detail/' + post_data.id)"
       >
         Read More
       </button>
