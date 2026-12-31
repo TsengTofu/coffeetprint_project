@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-[800px] h-screen flex flex-col items-center justify-center">
+  <div class="max-w-[800px] mx-auto h-screen flex flex-col items-center justify-center">
     <div
       class="flex flex-col md:flex-row w-full min-h-[400px] bg-surface-subtle rounded-2xl text-lg font-normal shadow-[2px_4px_10px_rgba(76,68,58,0.05)] overflow-hidden"
     >
