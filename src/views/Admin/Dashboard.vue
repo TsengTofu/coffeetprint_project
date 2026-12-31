@@ -12,6 +12,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 // 引入後台共用的 Navbar
 import AdminNavComponent from '../../components/Admin/AdminNav.vue';
 import FooterComponent from '../../components/Core/Layout/Footer.vue';
@@ -50,7 +51,7 @@ export default {
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

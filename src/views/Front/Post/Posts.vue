@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import PostListComponent from '@/components/Front/Post/PostList.vue';
 import PaginationComponent from '@/components/Core/Modal/Pagination.vue';
 
@@ -51,7 +52,7 @@ export default {
           }
         })
         .catch(() => {
-          this.$swal({ title: '文章載入失敗，請稍後再試。', icon: 'error' });
+          toast.error('文章載入失敗，請稍後再試。');
         })
         .finally(() => {
           this.isLoading = false;

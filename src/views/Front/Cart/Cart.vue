@@ -78,7 +78,7 @@ import { Button } from '@/components/ui/Button';
 import { getProductById } from '../../../services/api';
 import { useCartStore } from '@/stores/cart';
 import { emitter } from '@/emitter';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
 
 const router = useRouter();
 const cartStore = useCartStore();
@@ -101,10 +101,10 @@ async function getCurrentCafeData(productID) {
         productDetail.value = { ...data.product };
       }
     } else {
-      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     }
   } catch {
-    Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+    toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
   }
 }
 

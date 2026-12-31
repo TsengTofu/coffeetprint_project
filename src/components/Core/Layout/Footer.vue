@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full bg-[#535252] text-white">
+  <div class="w-full bg-ink text-white">
     <div class="p-4 text-center">
       <p class="m-0 text-sm">
           Copyright © {{ year }} CoffeetPrint.<br class="sm:hidden" />

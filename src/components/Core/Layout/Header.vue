@@ -9,95 +9,59 @@
         :class="{ 'pointer-events-none': logoOpacity === 0 }"
         :style="{ opacity: logoOpacity }"
       >
-        <img src="@/assets/images/logo_coffeetprint.svg" class="logo-img" alt="Coffeetprint" />
+        <img
+          src="@/assets/images/logo_coffeetprint.svg"
+          class="logo-img"
+          :class="{ 'logo-img--brand': isLightRoute && !menuOpen }"
+          alt="Coffeetprint"
+        />
       </router-link>
 
-      <!-- Single menu button group -->
-      <div class="relative" ref="menuRef">
+      <!-- 圓形選單按鈕：點了才打開整頁選單 -->
+      <button
+        class="menu-toggle"
+        :class="{ 'menu-toggle--open': menuOpen }"
+        :aria-label="menuOpen ? '收合選單' : '開啟選單'"
+        aria-controls="site-menu"
+        :aria-expanded="menuOpen"
+        @click="toggleMenu"
+      >
+        <i></i><i></i>
+        <span v-if="!menuOpen && cartStore.count > 0" class="menu-toggle__dot" aria-hidden="true" />
+      </button>
 
-        <!-- Desktop: morphing block (md and above) -->
+      <!-- 整頁選單：像倒咖啡一樣從上方流下來 -->
+      <Teleport to="body">
         <div
-          class="menu-block hidden md:flex items-center cursor-pointer select-none relative"
-          :class="{ 'menu-block--open': menuOpen }"
-          @click="toggleMenu"
+          id="site-menu"
+          ref="menuRef"
+          class="site-menu"
+          :class="{ 'site-menu--open': menuOpen }"
+          :inert="menuOpen ? null : ''"
         >
-          <!-- Expandable nav + actions area (pr-12 reserves space for hamburger) -->
-          <div class="menu-links flex items-center pl-4 pr-12">
-            <router-link to="/products" class="menu-link" @click.stop="closeMenu">{{ t('nav.products') }}</router-link>
-            <router-link to="/about" class="menu-link" @click.stop="closeMenu">{{ t('nav.about') }}</router-link>
-            <router-link to="/posts" class="menu-link" @click.stop="closeMenu">{{ t('nav.blog') }}</router-link>
-            <router-link to="/favorite" class="menu-link" @click.stop="closeMenu">{{ t('nav.favorites') }}</router-link>
-
-            <!-- Divider -->
-            <span class="block h-5 w-px bg-white/30 mx-2 flex-shrink-0" />
-
-            <!-- Language toggle -->
-            <button class="menu-action-btn" @click.stop="toggleLocale">
-              {{ locale === 'zh-TW' ? 'EN' : '中' }}
+          <div class="site-menu__top">
+            <button
+              type="button"
+              class="site-menu__pill"
+              :aria-label="locale === 'zh-TW' ? 'Switch to English' : '切換為中文'"
+              @click="toggleLocale"
+            >
+              <span :class="{ 'is-on': locale !== 'zh-TW' }">EN</span> ／ <span :class="{ 'is-on': locale === 'zh-TW' }">中文</span>
             </button>
-
-            <!-- Cart -->
-            <button class="menu-action-btn" @click.stop="openCart">
-              <span class="relative inline-flex">
-                <ShoppingCart :size="16" class="text-white" />
-                <span
-                  v-if="cartStore.count > 0"
-                  class="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[var(--color-brand)]"
-                />
-              </span>
+            <button type="button" class="site-menu__pill site-menu__pill--cart" @click="openCart(); closeMenu()">
+              {{ t('nav.cart') }} <i>{{ cartStore.count }}</i>
             </button>
           </div>
-
-          <!-- Hamburger zone: pinned to right edge via absolute positioning -->
-          <div class="absolute right-0 top-0 bottom-0 w-12 flex items-center justify-center">
-            <Menu :size="18" class="text-white block" />
-          </div>
+          <nav class="site-menu__nav" aria-label="主選單">
+            <router-link v-for="(link, i) in MENU_LINKS" :key="link.to" :to="link.to" @click="closeMenu">
+              <span>{{ String(i + 1).padStart(2, '0') }}</span>{{ t(link.label) }}
+            </router-link>
+          </nav>
+          <svg class="site-menu__drip" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0H1440V40Q1260 120 1000 70T520 80T0 50Z" />
+          </svg>
         </div>
-
-        <!-- Mobile: square button (below md) -->
-        <div class="md:hidden">
-          <button
-            class="icon-square"
-            aria-label="開啟選單"
-            aria-controls="mobile-full-menu"
-            :aria-expanded="menuOpen"
-            @click="toggleMenu"
-          >
-            <X v-show="menuOpen" :size="18" class="text-white" />
-            <Menu v-show="!menuOpen" :size="18" class="text-white" />
-          </button>
-        </div>
-
-        <!-- Mobile: full-screen overlay via Teleport -->
-        <Teleport to="body">
-          <Transition name="overlay-fade">
-            <div v-if="menuOpen" id="mobile-full-menu" ref="mobileMenuRef" class="mobile-full-menu">
-              <nav class="mobile-full-menu__nav">
-                <router-link to="/products" @click="closeMenu">{{ t('nav.products') }}</router-link>
-                <router-link to="/about" @click="closeMenu">{{ t('nav.about') }}</router-link>
-                <router-link to="/posts" @click="closeMenu">{{ t('nav.blog') }}</router-link>
-                <router-link to="/favorite" @click="closeMenu">{{ t('nav.favorites') }}</router-link>
-              </nav>
-              <div class="mobile-full-menu__actions">
-                <button @click="toggleLocale">
-                  {{ locale === 'zh-TW' ? 'EN' : '中文' }}
-                </button>
-                <button @click="openCart(); closeMenu()">
-                  <span class="relative inline-flex">
-                    <ShoppingCart :size="18" />
-                    <span
-                      v-if="cartStore.count > 0"
-                      class="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-white ring-2 ring-[var(--color-brand)]"
-                    />
-                  </span>
-                  <span>{{ t('nav.cart') }}</span>
-                </button>
-              </div>
-            </div>
-          </Transition>
-        </Teleport>
-
-      </div>
+      </Teleport>
     </div>
   </nav>
 
@@ -119,7 +83,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Menu, X, ShoppingCart, SlidersHorizontal } from 'lucide-vue-next';
+import { SlidersHorizontal } from 'lucide-vue-next';
 import ToggleCart from '../Modal/ToggleCart.vue';
 import { emitter } from '@/emitter';
 import { useLocale, type Locale } from '@/i18n';
@@ -135,12 +99,21 @@ const FADE_DISTANCE = 100;
 const scrollY = ref(0);
 const menuOpen = ref(false);
 const menuRef = ref<HTMLElement | null>(null);
-const mobileMenuRef = ref<HTMLElement | null>(null);
 const route = useRoute();
 
-useFocusTrap(mobileMenuRef, menuOpen);
+useFocusTrap(menuRef, menuOpen);
+
+const MENU_LINKS = [
+  { to: '/products', label: 'nav.products' },
+  { to: '/favorite', label: 'nav.favorites' },
+  { to: '/posts', label: 'nav.blog' },
+  { to: '/about', label: 'nav.about' },
+];
 
 const logoOpacity = computed(() => (menuOpen.value ? 1 : Math.max(0, 1 - scrollY.value / FADE_DISTANCE)));
+// 頁首底色為淺色的頁面，logo 改用咖啡色才看得清楚
+const LIGHT_ROUTES = ['CartList', 'CartOrderForm', 'OrderPayment', 'OrderComplete', 'ProductDetail', 'PostDetail', 'Favorite', 'ErrorPage'];
+const isLightRoute = computed(() => LIGHT_ROUTES.includes(route.name as string));
 const isProductsRoute = computed(() => route.name === 'Products');
 
 function openProductFilter() {
@@ -167,12 +140,6 @@ function handleScroll() {
   scrollY.value = window.scrollY;
 }
 
-function handleClickOutside(e: MouseEvent) {
-  if (menuOpen.value && menuRef.value && !menuRef.value.contains(e.target as Node)) {
-    menuOpen.value = false;
-  }
-}
-
 function handleEscape(e: KeyboardEvent) {
   if (e.key === 'Escape' && menuOpen.value) {
     closeMenu();
@@ -181,13 +148,11 @@ function handleEscape(e: KeyboardEvent) {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true });
-  document.addEventListener('click', handleClickOutside);
   document.addEventListener('keydown', handleEscape);
 });
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
-  document.removeEventListener('click', handleClickOutside);
   document.removeEventListener('keydown', handleEscape);
 });
 
@@ -209,8 +174,8 @@ watch(route, () => {
 
 .logo-img {
   display: block;
-  width: 240px;
-  height: 44px;
+  width: 200px;
+  height: 37px;
   object-fit: contain;
   filter: brightness(0) invert(1);
   mix-blend-mode: difference;
@@ -223,7 +188,7 @@ watch(route, () => {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: var(--color-brand);
+  background: var(--color-brand-deep);
   color: white;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
   cursor: pointer;
@@ -232,155 +197,230 @@ watch(route, () => {
   line-height: 0;
 }
 
-/* Desktop morphing menu block */
-.menu-block {
-  height: 48px;
+/* 768–1279px 置中的 logo 會被導覽列蓋到，改為靠左 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .logo-anchor {
+    left: 1rem;
+    transform: translateY(-50%);
+  }
+
+  .logo-img {
+    width: 170px;
+  }
+}
+
+.logo-img--brand {
+  filter: brightness(0) saturate(100%) invert(28%) sepia(24%) saturate(1450%) hue-rotate(336deg) brightness(94%);
+  mix-blend-mode: normal;
+}
+
+/* 圓形選單按鈕 */
+.menu-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 48px;
-  border-radius: 12px;
-  background: var(--color-brand);
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              border-radius 0.35s ease;
-}
-
-.menu-block--open {
-  width: clamp(300px, 34vw, 400px);
-  border-radius: 24px;
-}
-
-.menu-links {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  flex: 1;
-  overflow: hidden;
-}
-
-.menu-block--open .menu-links {
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 0.25s 0.15s ease;
-}
-
-.menu-link {
-  padding: 0.5rem 0.625rem;
-  color: white;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.menu-link:hover {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.menu-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem 0.625rem;
-  color: white;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  font-family: monospace;
-  white-space: nowrap;
-  background: none;
-  border: none;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-brand-deep);
+  color: #fff;
   cursor: pointer;
-  border-radius: 6px;
-  flex-shrink: 0;
+  transition: transform 0.3s, background 0.3s, color 0.3s;
 }
 
-.menu-action-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+.menu-toggle:hover {
+  transform: scale(1.08);
+}
+
+.menu-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.menu-toggle i {
+  grid-area: 1 / 1;
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s;
+}
+
+.menu-toggle i:first-child {
+  transform: translateY(-4px);
+}
+
+.menu-toggle i:nth-child(2) {
+  transform: translateY(4px);
+}
+
+.menu-toggle--open {
+  background: var(--color-paper);
+  color: var(--color-brand-deep);
+}
+
+.menu-toggle--open i:first-child {
+  transform: rotate(45deg);
+}
+
+.menu-toggle--open i:nth-child(2) {
+  transform: rotate(-45deg);
+}
+
+.menu-toggle__dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-brand-deep);
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle,
+  .menu-toggle i {
+    transition: none;
+  }
 }
 </style>
 
 <!-- Global styles for Teleport overlay (not scoped) -->
 <style>
-.mobile-full-menu {
+.site-menu {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-brand);
+  inset: 0;
   z-index: 95;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: flex-start;
-  gap: 2rem;
-  padding: 6rem 2rem 4rem;
+  padding: 104px clamp(20px, 4vw, 48px) 2rem;
+  background: var(--color-brand-deep);
+  color: var(--color-paper);
+  visibility: hidden;
+  transform: translateY(-125%);
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1), visibility 0s 0.95s;
 }
 
-@media (min-width: 768px) {
-  .mobile-full-menu {
-    display: none;
-  }
+.site-menu--open {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1);
 }
 
-.mobile-full-menu__nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.mobile-full-menu__nav a {
+/* 下緣不規則的波浪，像液體往下流 */
+.site-menu__drip {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
   display: block;
   width: 100%;
-  text-align: center;
-  padding: 1.25rem;
-  color: white;
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 14px;
-  transition: background 0.15s;
+  height: 18vh;
+  fill: var(--color-brand-deep);
+  pointer-events: none;
 }
 
-.mobile-full-menu__nav a:hover,
-.mobile-full-menu__nav a:active {
-  background: rgba(0, 0, 0, 0.12);
-}
-
-.mobile-full-menu__actions {
+.site-menu__top {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.7rem;
   width: 100%;
+  max-width: 1184px;
+  margin: 0 auto clamp(1.2rem, 3vh, 2.2rem);
 }
 
-.mobile-full-menu__actions button {
-  flex: 1;
-  display: flex;
+.site-menu__pill {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  border-radius: 14px;
-  color: white;
-  font-size: 1rem;
-  font-weight: 700;
+  gap: 0.6rem;
+  height: 46px;
+  padding: 0 1.2rem;
+  border: 1px solid rgba(251, 249, 246, 0.6);
+  border-radius: 999px;
+  color: var(--color-paper);
+  font-size: 15px;
+  letter-spacing: 0.06em;
   cursor: pointer;
+  transition: background 0.3s;
 }
 
-.mobile-full-menu__actions button:hover {
-  background: rgba(255, 255, 255, 0.25);
+.site-menu__pill:hover {
+  background: rgba(251, 249, 246, 0.14);
 }
 
-.overlay-fade-enter-active,
-.overlay-fade-leave-active {
-  transition: opacity 0.25s ease;
+.site-menu__pill .is-on {
+  font-weight: 700;
 }
 
-.overlay-fade-enter-from,
-.overlay-fade-leave-to {
-  opacity: 0;
+.site-menu__pill:not(.site-menu__pill--cart) span:not(.is-on) {
+  opacity: 0.7;
+}
+
+.site-menu__pill--cart {
+  border-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-brand-deep);
+  font-weight: 700;
+}
+
+.site-menu__pill--cart:hover {
+  background: #fff;
+}
+
+.site-menu__pill--cart i {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.3rem;
+  border-radius: 50%;
+  background: var(--color-brand-deep);
+  color: #fff;
+  font: 800 12px/1 var(--font-kanit);
+}
+
+.site-menu__nav {
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+}
+
+.site-menu__nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.35em 0;
+  border-bottom: 1px solid rgba(251, 249, 246, 0.2);
+  color: var(--color-paper);
+  font: 900 clamp(2rem, 6.4vw, 5rem) / 1.2 var(--font-serif);
+  text-decoration: none;
+  transition: padding 0.4s, color 0.3s;
+}
+
+.site-menu__nav a:hover,
+.site-menu__nav a.router-link-active {
+  padding-left: 1.5rem;
+  color: #f0be8c;
+}
+
+.site-menu__nav a span {
+  font: 800 13px/1 var(--font-kanit);
+  letter-spacing: 0.2em;
+  opacity: 0.75;
+}
+
+.site-menu__pill:focus-visible,
+.site-menu__nav a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .site-menu--open {
+    transition: none;
+  }
 }
 </style>

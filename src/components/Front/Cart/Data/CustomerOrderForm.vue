@@ -85,6 +85,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
 import { emitter } from '@/emitter';
@@ -132,7 +133,7 @@ export default {
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

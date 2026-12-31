@@ -107,7 +107,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, getCurrentInstance } from 'vue';
+import { toast } from 'vue-sonner';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowLeft, X } from 'lucide-vue-next';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
@@ -118,7 +119,6 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 
 const router = useRouter();
-const { proxy } = getCurrentInstance()!;
 
 const tempArticle = ref<any>({
   tag: [''],
@@ -144,15 +144,14 @@ function addPost() {
     .then((response) => {
       const { success, message } = response.data;
       if (success) {
-        proxy.$swal(message).then(() => {
-          router.push({ name: 'AdminPosts' });
-        });
+        toast(message);
+        router.push({ name: 'AdminPosts' });
       } else {
-        proxy.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
     })
     .catch(() => {
-      proxy.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     });
 }
 </script>

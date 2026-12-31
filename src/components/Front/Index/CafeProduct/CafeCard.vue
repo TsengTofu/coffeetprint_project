@@ -53,6 +53,48 @@
     </Card>
   </li>
 
+  <!-- Corner 視圖（首頁拍立得式卡片，偶數欄往下錯開） -->
+  <li v-else-if="view === 'corner'" class="lg:first:col-span-2 lg:first:row-span-2 lg:first:[&_.cafe-photo]:aspect-auto lg:first:[&_.cafe-photo]:flex-1 lg:first:[&_h3]:text-xl">
+    <div
+      class="group h-full flex flex-col cursor-pointer transition duration-300 hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-deep"
+      role="link"
+      tabindex="0"
+      @click="goToCafeDetail(singleCafe.id)"
+      @keydown.enter.self="goToCafeDetail(singleCafe.id)"
+    >
+      <div class="cafe-photo relative aspect-square overflow-hidden rounded-md">
+        <div
+          class="w-full h-full bg-center bg-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          :style="{ backgroundImage: 'url(' + bgUrl + ')' }"
+        ></div>
+        <button
+          type="button"
+          class="absolute bottom-2 right-2 flex items-center justify-center w-9 h-9 rounded-full bg-ink/55 text-white backdrop-blur-sm hover:bg-ink/85 cursor-pointer"
+          :aria-label="isFavorite ? '從收藏移除 ' + singleCafe.title : '加入收藏 ' + singleCafe.title"
+          :aria-pressed="isFavorite"
+          @click.stop="addToFavorite(singleCafe.id)"
+        >
+          <Star :size="18" :fill="isFavorite ? 'currentColor' : 'none'" />
+        </button>
+      </div>
+      <h3 class="mt-3 mb-1 text-sm font-bold tracking-wide text-explore truncate">{{ singleCafe.title }}</h3>
+      <p class="flex items-center m-0 text-xs tracking-wide text-[#6F645F]">
+        <MapPin :size="13" class="shrink-0 mr-1" />台灣｜{{ singleCafe.area }}
+      </p>
+      <div class="flex items-center justify-between mt-auto pt-2">
+        <p class="m-0 text-sm font-medium text-[#4B423E]"><span class="text-xs">NT$</span> {{ singleCafe.price.toLocaleString() }}</p>
+        <button
+          type="button"
+          class="flex items-center justify-center w-9 h-9 rounded-full border border-brand-deep/30 text-brand-deep hover:bg-brand-deep hover:text-white transition-colors cursor-pointer"
+          :aria-label="'加入購物車 ' + singleCafe.title"
+          @click.stop="addToCart(singleCafe.id)"
+        >
+          <ShoppingCart :size="17" />
+        </button>
+      </div>
+    </div>
+  </li>
+
   <!-- List 視圖（水平卡片） -->
   <li v-else class="w-full sm:w-1/2 p-2 my-2 max-xs:my-1">
     <Card class="cursor-pointer p-0 gap-0 overflow-hidden" @click="goToCafeDetail(singleCafe.id)">
@@ -117,7 +159,7 @@ import { Heart, Star, MapPin, ShoppingCart, Utensils, Coffee } from 'lucide-vue-
 import { useRouter } from 'vue-router';
 import cafeDefaultImg from '@/assets/images/cafe_default/cafe_default.jpg';
 import axios from 'axios';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
 import { emitter } from '@/emitter';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -155,15 +197,15 @@ function addToCart(id) {
   axios.post(url, { data: { product_id: id, qty: 1 } })
     .then((response) => {
       if (response.data.success) {
-        Swal.fire({ title: '成功加入購物車！', toast: true, position: 'top-center', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+        toast('成功加入購物車！');
         emitter.emit('updateCartList');
       } else {
-        Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
       isProcess.value = false;
     })
     .catch(() => {
-      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       isProcess.value = false;
     });
 }

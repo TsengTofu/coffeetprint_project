@@ -108,6 +108,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Pencil, Trash2 } from 'lucide-vue-next';
 import OrderCardComponent from './OrderCard.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
@@ -178,14 +179,14 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('有正常刪除啦');
+            toast('有正常刪除啦');
             this.$emit('getOrderList');
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

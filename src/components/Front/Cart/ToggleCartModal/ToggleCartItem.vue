@@ -1,72 +1,56 @@
 <template>
-  <div class="border rounded-lg mb-3 overflow-hidden">
-    <!-- 標題列 -->
-    <div class="flex items-center gap-2 px-3 py-2 bg-gray-100 border-b text-sm">
-      <span class="font-bold">#{{ order }}</span>
-      <span class="border border-black px-1.5 py-0.5 text-xs rounded">{{ cart_item.product.category }}</span>
-      {{ cart_item.product.title }} 折價券
-    </div>
-    <!-- 內容 -->
-    <div class="p-3">
-      <div class="flex gap-3">
-        <div class="w-1/2">
-          <img
-            :src="cart_item.product.imageUrl"
-            alt="購物車單一品項的主圖"
-            class="w-full h-auto rounded"
-          >
-        </div>
-        <div class="w-1/2 flex flex-col justify-between">
-          <p class="font-bold text-brand mb-2">NT$ {{ (item_qty * cart_item.product.price).toLocaleString() }}</p>
-          <!-- 數量控制 -->
-          <div class="flex items-center border rounded overflow-hidden mb-2">
-            <button
-              type="button"
-              class="px-2 py-1 hover:bg-gray-100"
-              @click="modifyNum('minus', cart_item.id)"
-            >
-              <Minus :size="14" />
-            </button>
-            <input
-              type="text"
-              class="w-10 text-center border-l border-r py-1 text-sm"
-              :value="item_qty"
-              aria-label="數量"
-              readonly
-            >
-            <button
-              class="px-2 py-1 hover:bg-gray-100"
-              type="button"
-              @click="modifyNum('add', cart_item.id)"
-            >
-              <Plus :size="14" />
-            </button>
-          </div>
-          <button
-            type="button"
-            class="px-3 py-1 border border-gray-400 text-gray-600 rounded text-sm hover:bg-gray-100"
-            @click="deleteCurrentCartItem(cart_item.id)"
-          >
-            刪除
-          </button>
-        </div>
+  <li class="cart-item">
+    <button
+      type="button"
+      class="cart-item__photo"
+      :aria-label="'查看 ' + cart_item.product.title"
+      @click="$router.push('/detail/' + cart_item.product.id); $emit('close')"
+    >
+      <img
+        :src="cart_item.product.imageUrl || cafeDefaultImg"
+        alt=""
+        @error="$event.target.src = cafeDefaultImg"
+      >
+    </button>
+    <div class="cart-item__info">
+      <div class="cart-item__top">
+        <h3>{{ cart_item.product.title }}</h3>
+        <button
+          type="button"
+          class="cart-item__del"
+          :aria-label="'移除 ' + cart_item.product.title"
+          @click="deleteCurrentCartItem(cart_item.id)"
+        >
+          <Trash2 :size="15" />
+        </button>
+      </div>
+      <p class="cart-item__meta">
+        <template v-if="cart_item.product.area">台灣｜{{ cart_item.product.area }}　・　</template>單價 NT$ {{ cart_item.product.price.toLocaleString() }}
+      </p>
+      <div class="cart-item__row">
+        <span class="cart-item__qty">
+          <button type="button" aria-label="減少數量" @click="modifyNum('minus', cart_item.id)"><Minus :size="14" /></button>
+          <b aria-live="polite">{{ item_qty }}</b>
+          <button type="button" aria-label="增加數量" @click="modifyNum('add', cart_item.id)"><Plus :size="14" /></button>
+        </span>
+        <span class="cart-item__price"><span>NT$</span> {{ (item_qty * cart_item.product.price).toLocaleString() }}</span>
       </div>
     </div>
-  </div>
+  </li>
 </template>
 
 <script setup>
 import { ref, watch, onMounted } from 'vue';
-import { Minus, Plus } from 'lucide-vue-next';
+import { Minus, Plus, Trash2 } from 'lucide-vue-next';
 import axios from 'axios';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
+import cafeDefaultImg from '@/assets/images/cafe_default/cafe_default.jpg';
 
 const props = defineProps({
   cart_item: Object,
-  order: Number,
 });
 
-const emit = defineEmits(['getData']);
+const emit = defineEmits(['getData', 'close']);
 
 const item_qty = ref(0);
 
@@ -75,12 +59,12 @@ function deleteCurrentCartItem(cartItemId) {
   axios.delete(url)
     .then((response) => {
       if (response.data.success) {
-        Swal.fire('已成功刪除！');
+        toast('已從購物車移除');
         emit('getData');
       }
     })
     .catch(() => {
-      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     });
 }
 
@@ -101,12 +85,14 @@ function updateCartItemNum(cartItemId) {
   const url = `${import.meta.env.VITE_API}/api/${import.meta.env.VITE_API_PATH}/cart/${cartItemId}`;
   axios.put(url, { data: { product_id: cartItemId, qty: item_qty.value } })
     .then((response) => {
-      if (!response.data.success) {
-        Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      if (response.data.success) {
+        emit('getData');
+      } else {
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
     })
     .catch(() => {
-      Swal.fire({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     });
 }
 
@@ -118,3 +104,121 @@ watch(() => props.cart_item, () => {
   item_qty.value = props.cart_item.qty;
 });
 </script>
+
+<style scoped>
+.cart-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 1.1rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid rgba(27, 18, 13, 0.14);
+}
+
+.cart-item__photo {
+  width: 76px;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 999px 999px 10px 10px;
+  cursor: pointer;
+}
+
+.cart-item__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-item__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cart-item__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.cart-item h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 900 1.15rem/1.35 var(--font-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-brand-deep);
+}
+
+.cart-item__del {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -2px -6px 0 0;
+  border-radius: 50%;
+  color: #6f645f;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cart-item__del:hover {
+  background: rgba(114, 70, 50, 0.1);
+  color: var(--color-brand-deep);
+}
+
+.cart-item__meta {
+  margin: 0.15rem 0 0;
+  font-size: 12px;
+  color: #6f645f;
+}
+
+.cart-item__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.7rem;
+}
+
+.cart-item__qty {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid rgba(27, 18, 13, 0.3);
+  border-radius: 999px;
+}
+
+.cart-item__qty button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cart-item__qty button:hover {
+  background: var(--color-brand-deep);
+  color: #fff;
+}
+
+.cart-item__qty b {
+  min-width: 1.6rem;
+  font: 500 15px/1 var(--font-sans);
+  text-align: center;
+}
+
+.cart-item__price {
+  font: 500 16px/1 var(--font-sans);
+}
+
+.cart-item__price span {
+  font-size: 11px;
+  color: #6f645f;
+}
+</style>

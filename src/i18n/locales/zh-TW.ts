@@ -1,9 +1,9 @@
 export default {
   nav: {
-    products: '產品列表',
+    products: '寶藏餐廳',
     about: '關於我們',
     blog: '咖啡廳誌',
-    favorites: '收藏清單',
+    favorites: '我的蒐藏',
     cart: '購物車',
   },
   admin: {

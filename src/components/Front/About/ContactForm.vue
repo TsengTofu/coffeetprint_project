@@ -74,7 +74,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/Button';
 import LocalStorageSupport from '@/Support/LocalStorageSupport';
 
@@ -91,7 +91,7 @@ function onSubmit() {
   messageList.push({ ...form.value, created_at: Date.now() });
   LocalStorageSupport('CoffeetPrintContactMessages').saveItem(messageList);
 
-  Swal.fire({ title: '已收到您的訊息，將於 3 個工作天內回覆，謝謝！', icon: 'success' });
+  toast.success('已收到您的訊息，將於 3 個工作天內回覆，謝謝！');
 
   form.value = { name: '', email: '', subject: '', message: '' };
   contact_form.value?.resetForm();

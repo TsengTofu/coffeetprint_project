@@ -1,30 +1,34 @@
 <template>
   <div class="relative">
     <div
-      class="flex items-center h-[400px] bg-[url('@/assets/images/subscribe_bg.jpg')] bg-cover [background-position:center_38%]"
+      class="flex items-center bg-[url('@/assets/images/subscribe_bg.jpg')] bg-cover [background-position:center_38%]"
+      :class="overlap ? 'h-[380px] md:h-[380px]' : 'h-[400px]'"
     >
-      <div class="container mx-auto">
-      <div class="w-full max-w-sm ml-auto mr-[10%]">
-        <p class="text-white text-2xl font-bold tracking-wider mb-3">想知道好吃的餐廳就訂閱</p>
+      <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-transparent pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-[1] w-full max-w-home mx-auto px-4">
+      <div class="w-full max-w-[360px] ml-auto max-xs:max-w-none">
+        <p class="m-0 mb-2 text-xs font-bold tracking-[0.2em] text-white/80">NEWSLETTER</p>
+        <p class="text-white text-[1.75rem] leading-snug font-black tracking-wide mb-6 [text-shadow:0_2px_12px_rgba(0,0,0,0.5)]">想知道好吃的餐廳<br />就訂閱</p>
         <Form v-slot="{ errors }" ref="subscribe_form">
-          <div class="flex mb-2">
+          <div class="flex items-center gap-3 mb-2 pb-2 border-b border-white/70 focus-within:border-white">
             <Field
               id="email"
               name="Email"
               type="email"
-              class="file:text-foreground placeholder:text-muted-foreground border-input flex-1 h-9 min-w-0 rounded-l-md rounded-r-none border bg-white px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm"
-              :class="{ 'border-destructive': errors['Email'] }"
+              class="flex-1 h-10 min-w-0 bg-transparent px-0 text-base text-white placeholder:text-white/70 outline-none"
+              :class="{ 'text-red-200': errors['Email'] }"
+              aria-label="E-mail"
               placeholder="coffeet.print@gmail.com"
               rules="email|required"
               v-model="subscribe_email"
             />
             <Button
               type="button"
-              class="rounded-l-none text-sm bg-[#4A6581] hover:bg-[#3a5270] border-none"
+              class="h-10 px-5 rounded-full text-sm font-bold bg-paper text-ink hover:bg-white border-none disabled:opacity-100 disabled:bg-white/25 disabled:text-white"
               :disabled="subscribe_email === '' || !!errors['Email']"
               @click="getSubscribe"
             >
-              GO
+              訂閱
             </Button>
           </div>
           <ErrorMessage name="Email" class="text-white text-sm block" />
@@ -37,9 +41,14 @@
 
 <script setup>
 import { ref } from 'vue';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/Button';
 import LocalStorageSupport from '@/Support/LocalStorageSupport';
+
+defineProps({
+  // 首頁：上方卡片會疊進照片，需要較高的版面
+  overlap: { type: Boolean, default: false },
+});
 
 const subscribe_form = ref(null);
 const subscribe_email = ref('');
@@ -47,11 +56,11 @@ const subscribe_email_list = ref(LocalStorageSupport('CoffeetPrintSubscribe').ge
 
 function getSubscribe() {
   if (subscribe_email_list.value.includes(subscribe_email.value)) {
-    Swal.fire('已經加入訂閱，請輸入別的 E-mail');
+    toast('已經加入訂閱，請輸入別的 E-mail');
   } else {
     subscribe_email_list.value.push(subscribe_email.value);
     LocalStorageSupport('CoffeetPrintSubscribe').saveItem(subscribe_email_list.value);
-    Swal.fire('已成功加入訂閱！');
+    toast('已成功加入訂閱！');
   }
   subscribe_email.value = '';
   subscribe_form.value?.resetForm();

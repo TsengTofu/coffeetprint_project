@@ -82,6 +82,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import CartItemComponent from './CartItem.vue';
 import ToggleCartItemComponent from '../ToggleCartModal/ToggleCartItem.vue';
 import OrderSummaryComponent from './OrderSummary.vue';
@@ -114,15 +115,15 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('已清空購物車');
+            toast('已清空購物車');
             this.getCartList();
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
           // error
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

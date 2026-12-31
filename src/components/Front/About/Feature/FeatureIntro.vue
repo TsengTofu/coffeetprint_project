@@ -70,6 +70,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/Button';
 
@@ -78,7 +79,7 @@ export default {
   components: { ChevronRight, Button },
   methods: {
     getCoupon() {
-      this.$swal('恭喜獲得折扣碼 - CodeWithCoffee');
+      toast('恭喜獲得折扣碼 - CodeWithCoffee');
     },
   },
 };

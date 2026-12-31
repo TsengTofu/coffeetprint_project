@@ -15,6 +15,7 @@
   </div>
 </template>
 <script>
+import { toast } from 'vue-sonner';
 import CafeCardComponent from '../Index/CafeProduct/CafeCard.vue';
 import { getAllProducts } from '@/services/api';
 
@@ -48,11 +49,11 @@ export default {
             this.category = product.category;
             this.getAllCafeList();
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     // 取得所有商品資料
@@ -64,11 +65,11 @@ export default {
             this.all_cafe_list = products;
             this.getCategoryList();
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     // 取得產品分類的項目

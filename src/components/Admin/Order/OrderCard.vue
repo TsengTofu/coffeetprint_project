@@ -18,6 +18,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/Dialog';
@@ -49,12 +50,12 @@ export default {
         .then((response) => {
           const { success, message } = response.data;
           if (success) {
-            this.$swal(message);
+            toast(message);
             this.$emit('update:open', false);
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

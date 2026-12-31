@@ -185,6 +185,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Images, Trash2 } from 'lucide-vue-next';
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter,
@@ -243,11 +244,11 @@ export default {
             this.$emit('emit-data', this.tempProduct);
             this.$emit('update:open', false);
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     editProduct() {
@@ -260,11 +261,11 @@ export default {
             this.$emit('emit-data', this.tempProduct);
             this.$emit('update:open', false);
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

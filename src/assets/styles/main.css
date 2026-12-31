@@ -12,6 +12,14 @@ body {
   --color-brand-dark: #4c443a;
   --color-brand-light: #F0EBE6;
   --color-explore: #3C5F75;
+  --color-explore-mid: #4F7A92;
+  --color-explore-light: #63889D;
+  --color-brand-deep: #724632;
+  --color-ink: #0A0704;
+  /* 首頁共用版寬：各段落左右對齊 */
+  --container-home: 60rem;
+  --color-paper: #FBF9F6;
+  --color-sand: #ECE6DE;
   --color-bg-surface: #f7f5f4;
   --color-border-muted: #d2d2d2;
   --color-surface-subtle: #fafafa;
@@ -20,7 +28,9 @@ body {
   --color-surface-flat: #EBEBEB;
   --color-accent-green: #6A9E68;
   --color-hover-brand: #a97f4a;
-  --font-kanit: 'Kanit', sans-serif;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', ui-sans-serif, system-ui, sans-serif;
+  --font-kanit: 'Kanit', 'Noto Sans TC', sans-serif;
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
   --breakpoint-xs: 525px;
   --animate-fade-in-up: fade-in-up 0.6s ease-out 0.15s both;
   --animate-pulse-ring: pulse-ring 2s infinite;
@@ -251,4 +261,26 @@ html.snap-homepage {
 .stars {
   align-items: center;
   gap: 0.25rem;
+}
+
+/* Sonner 提示訊息：咖啡色膠囊，不加陰影 */
+[data-sonner-toaster] [data-sonner-toast] {
+  right: 0;
+  left: 0;
+  justify-content: center;
+  width: fit-content !important;
+  max-width: calc(100vw - 32px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-brand-deep);
+  color: var(--color-paper);
+  font: 700 14px/1.4 var(--font-sans);
+  box-shadow: none;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] {
+  background: var(--color-ink);
 }

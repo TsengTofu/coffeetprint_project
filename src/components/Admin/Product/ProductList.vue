@@ -144,6 +144,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { List, Plus, Search, Pencil, Trash2 } from 'lucide-vue-next';
 import ProductCardComponent from './ProductCard.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
@@ -230,7 +231,7 @@ export default {
             });
           }
         }).catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     async toggleProductStatus(item, value) {
@@ -241,10 +242,10 @@ export default {
           const index = this.productData.findIndex((p) => p.id === item.id);
           if (index !== -1) this.productData[index].is_enabled = value;
         } else {
-          this.$swal({ title: '更新失敗', icon: 'error' });
+          toast.error('更新失敗');
         }
       } catch {
-        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
     },
     async getData(queryPage = 1) {
@@ -256,10 +257,10 @@ export default {
           this.pagination = data.pagination;
           this.current_page = data.pagination.current_page;
         } else {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         }
       } catch {
-        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       } finally {
         this.isLoading = false;
       }
@@ -269,15 +270,15 @@ export default {
       try {
         const data = await removeAdminProduct(this.targetId);
         if (data.success) {
-          this.$swal('有正常刪除啦');
+          toast('有正常刪除啦');
           // API 成功後才更新畫面，避免競態條件
           const newIndex = this.productData.findIndex((item) => item.id === this.targetId);
           if (newIndex !== -1) this.productData.splice(newIndex, 1);
         } else {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         }
       } catch {
-        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
     },
   },

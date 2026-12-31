@@ -14,9 +14,6 @@ import apiClient from './services/api';
 import { createPinia } from 'pinia';
 import dayjs from 'dayjs';
 import { emitter } from './emitter';
-// sweetalert2
-import VueSweetalert2 from 'vue-sweetalert2';
-import 'sweetalert2/dist/sweetalert2.min.css';
 // AOS
 import AOS from 'aos';
 import 'aos/dist/aos.css';
@@ -45,23 +42,11 @@ AOS.init({
   once: true,
 });
 
-// SweetAlert2
-const options = {
-  toast: true,
-  position: 'top-center' as const,
-  confirmButtonColor: '#88664D',
-  cancelButtonColor: '#ff7674',
-  showConfirmButton: false,
-  timer: 3000,
-  timerProgressBar: true,
-};
-
 const app = createApp(App);
 app.use(createPinia());
 app.use(router);
 app.use(i18n);
 app.use(VueAxios, apiClient);
-app.use(VueSweetalert2, options);
 app.use(CKEditor);
 app.use(VueLoading);
 app.use(AOS);

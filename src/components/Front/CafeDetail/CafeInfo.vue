@@ -88,6 +88,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Star, MapPin, Minus, Plus, ShoppingCart, Heart } from 'lucide-vue-next';
 import SwiperModalComponent from '../../Core/Swiper/SwiperModal.vue';
 import { Button } from '@/components/ui/Button';
@@ -144,16 +145,16 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('成功加入購物車！');
+            toast('成功加入購物車！');
             // 更新的 modal 的購物車
             emitter.emit('updateCartList', Number(this.detail_data.num));
             this.isProcess = false;
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

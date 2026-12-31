@@ -1,5 +1,5 @@
 <template>
-  <div class="container mx-auto px-4">
+  <div :class="cardView === 'corner' ? 'w-full' : 'container mx-auto px-4'">
     <!-- 視圖切換（預設右上角，可由父層透過 showDefaultToggle=false 隱藏） -->
     <div v-if="showDefaultToggle" class="flex justify-end gap-2 mb-4" role="group" aria-label="視圖切換">
       <button
@@ -38,13 +38,18 @@
       </div>
       <ul
         v-else
-        class="list-none grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 m-0 p-0"
-        :class="enableMobileSwiper ? 'hidden md:grid' : 'grid'"
+        class="list-none m-0 p-0"
+        :class="[
+          enableMobileSwiper ? 'hidden md:grid' : 'grid',
+          cardView === 'corner'
+            ? 'grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8'
+            : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5',
+        ]"
       >
         <slot name="grid-intro" :viewMode="viewMode" :setViewMode="(m) => !isMobile && (viewMode = m)" :isMobile="isMobile" />
         <template v-if="loading">
           <LoadingComponent
-            v-for="n in 10"
+            v-for="n in limit || 10"
             :key="'skeleton_' + n"
             view="grid"
           />
@@ -55,8 +60,17 @@
           :key="'cafe_' + key"
           :singleCafe="cafe"
           :isFavorite="favoriteList.includes(cafe.id)"
-          view="grid"
+          :view="cardView"
         />
+        <li v-if="cardView === 'corner' && !loading && displayData.length" class="max-lg:hidden">
+          <RouterLink
+            to="/products"
+            class="group h-full flex flex-col justify-between rounded-md bg-brand-deep text-white p-5 hover:bg-explore transition-colors duration-300"
+          >
+            <span class="text-xl font-black leading-snug">還有更多<br />寶藏餐廳</span>
+            <span class="flex items-center justify-center w-11 h-11 rounded-full border border-white/50 text-lg transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </RouterLink>
+        </li>
       </ul>
     </template>
     <template v-else>
@@ -88,10 +102,10 @@
       <template v-if="loading">
         <div class="h-64 rounded-2xl bg-surface-flat animate-pulse"></div>
       </template>
-      <swiper v-else :slides-per-view="1.15" :space-between="12">
+      <swiper v-else :slides-per-view="1.35" :space-between="12" class="home-cafe-swiper">
         <swiper-slide v-for="(cafe, key) in displayData" :key="'mobile_swiper_' + key">
           <div
-            class="relative rounded-2xl overflow-hidden h-64 cursor-pointer"
+            class="relative rounded-2xl overflow-hidden h-60 cursor-pointer"
             @click="goToCafeDetail(cafe.id)"
           >
             <img
@@ -100,7 +114,7 @@
               class="w-full h-full object-cover"
               @error="onSwiperImgError"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 via-55% to-transparent"></div>
             <div class="absolute bottom-0 left-0 right-0 p-4 text-white">
               <h3 class="text-lg font-bold truncate mb-1">{{ cafe.title }}</h3>
               <div class="flex items-center justify-between">
@@ -129,7 +143,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { LayoutGrid, List, Star } from 'lucide-vue-next';
 import axios from 'axios';
-import Swal from 'sweetalert2';
+import { toast } from 'vue-sonner';
 import SwiperCore, { Navigation } from 'swiper/core';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/swiper.scss';
@@ -149,6 +163,8 @@ const props = defineProps({
   showDefaultToggle: { type: Boolean, default: true },
   filters: { type: Object, default: null },
   enableMobileSwiper: { type: Boolean, default: false },
+  // 'grid' 一般格狀卡片；'corner' 首頁 #CORNER EVERYWHERE 的高低交錯卡片
+  cardView: { type: String, default: 'grid' },
 });
 
 const router = useRouter();
@@ -169,7 +185,7 @@ let mq = null;
 
 function handleMqChange(e) {
   isMobile.value = e.matches;
-  if (e.matches) viewMode.value = 'list';
+  if (e.matches && props.cardView === 'grid') viewMode.value = 'list';
 }
 
 const productData = ref([]);
@@ -213,10 +229,10 @@ function toggleFavorite(id) {
   const idx = favoriteList.value.indexOf(id);
   if (idx !== -1) {
     favoriteList.value.splice(idx, 1);
-    Swal.fire({ title: '已成功移除我的最愛！', toast: true, position: 'top-center', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    toast('已成功移除我的最愛！');
   } else {
     favoriteList.value.push(id);
-    Swal.fire({ title: '已成功加入我的最愛！', toast: true, position: 'top-center', showConfirmButton: false, timer: 3000, timerProgressBar: true });
+    toast('已成功加入我的最愛！');
   }
 }
 
@@ -230,7 +246,7 @@ onMounted(() => {
   // enableMobileSwiper 時，行動裝置判定門檻改用 md 斷點（768px），與畫面上的 md:hidden Swiper 保持一致
   mq = window.matchMedia(props.enableMobileSwiper ? '(max-width: 767px)' : '(max-width: 524px)');
   isMobile.value = mq.matches;
-  if (mq.matches) viewMode.value = 'list';
+  if (mq.matches && props.cardView === 'grid') viewMode.value = 'list';
   mq.addEventListener('change', handleMqChange);
   favoriteList.value = LocalStorageSupport('CoffeetPrintFavorite').getItem() || [];
   emitter.on('addToFavoriteList', toggleFavorite);
@@ -242,3 +258,10 @@ onUnmounted(() => {
   emitter.off('addToFavoriteList', toggleFavorite);
 });
 </script>
+
+<style scoped>
+/* 手機輪播延伸到螢幕邊緣，下一張卡片自然露出 */
+.home-cafe-swiper {
+  overflow: visible;
+}
+</style>

@@ -37,6 +37,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Minus, Plus, Trash2 } from 'lucide-vue-next';
 import { emitter } from '@/emitter';
 import { Button } from '@/components/ui/Button';
@@ -67,12 +68,12 @@ export default {
       this.axios.delete(requestUrl).then((response) => {
         const { success } = response.data;
         if (success) {
-          this.$swal('已成功刪除！');
+          toast('已成功刪除！');
           this.$emit('getData');
         }
       }).catch(() => {
         // error
-        this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       });
     },
     modifyNum(operation, cartItemId) {
@@ -97,15 +98,15 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('更新成功');
+            toast('更新成功');
             this.cart_list = response.data.data.carts;
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
           // error
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     // 點擊要秀出餐廳的詳細資訊

@@ -37,6 +37,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { SearchX } from 'lucide-vue-next';
 import SinglePostDetailComponent from '@/components/Front/Post/Detail/SinglePostDetail.vue';
 
@@ -62,7 +63,7 @@ export default {
           }
         })
         .catch(() => {
-          this.$swal({ title: '文章載入失敗，請稍後再試。', icon: 'error' });
+          toast.error('文章載入失敗，請稍後再試。');
         })
         .finally(() => {
           this.isLoading = false;

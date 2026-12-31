@@ -31,6 +31,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { CloudUpload, Copy } from 'lucide-vue-next';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -54,14 +55,14 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('成功上傳');
+            toast('成功上傳');
             this.url = response.data.imageUrl;
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     copyImageUrl() {

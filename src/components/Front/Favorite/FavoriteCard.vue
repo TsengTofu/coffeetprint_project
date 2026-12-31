@@ -48,6 +48,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { X, MapPin, ShoppingCart, Utensils, Coffee } from 'lucide-vue-next';
 import { emitter } from '@/emitter';
 
@@ -84,15 +85,15 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('成功加入購物車！');
+            toast('成功加入購物車！');
             emitter.emit('updateCartList');
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
           this.isProcess = false;
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           this.isProcess = false;
         });
     },

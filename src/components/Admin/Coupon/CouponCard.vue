@@ -81,6 +81,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import dayjs from 'dayjs';
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter,
@@ -124,15 +125,15 @@ export default {
         .then((response) => {
           const { success, message } = response.data;
           if (success) {
-            this.$swal(message);
+            toast(message);
             this.$emit('update:open', false);
             if (this.getCouponList) this.getCouponList();
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     editCoupon() {
@@ -145,15 +146,15 @@ export default {
         .then((response) => {
           const { success } = response.data;
           if (success) {
-            this.$swal('成功編輯該張優惠券！');
+            toast('成功編輯該張優惠券！');
             if (this.getCouponList) this.getCouponList();
             this.$emit('update:open', false);
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

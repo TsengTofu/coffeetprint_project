@@ -62,9 +62,6 @@ importers:
       reka-ui:
         specifier: ^2.9.3
         version: 2.9.3(vue@3.5.31(typescript@6.0.2))
-      sweetalert2:
-        specifier: ^11.0.18
-        version: 11.26.24
       swiper:
         specifier: ^6.7.5
         version: 6.8.4
@@ -89,9 +86,9 @@ importers:
       vue-router:
         specifier: ^4.0.0-0
         version: 4.6.4(vue@3.5.31(typescript@6.0.2))
-      vue-sweetalert2:
-        specifier: ^5.0.2
-        version: 5.0.11(vue@3.5.31(typescript@6.0.2))
+      vue-sonner:
+        specifier: ^2.1.0
+        version: 2.1.0
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -2093,12 +2090,6 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  sweetalert2@11.26.24:
-    resolution: {integrity: sha512-SLgukW4wicewpW5VOukSXY5Z6DL/z7HCOK2ODSjmQPiSphCN8gJAmh9npoceXOtBRNoDN0xIz+zHYthtfiHmjg==}
-
-  sweetalert2@11.4.4:
-    resolution: {integrity: sha512-9yYWQuRT1v9JNI/paPTSYV+68MHwe9C+HQ/I2jtfaFzoJgYRftWXOs4JqmDSjT7m2m4r8ebMMn8LcxD1Wq9B/w==}
-
   swiper@6.8.4:
     resolution: {integrity: sha512-O+buF9Q+sMA0H7luMS8R59hCaJKlpo8PXhQ6ZYu6Rn2v9OsFd4d1jmrv14QvxtQpKAvL/ZiovEeANI/uDGet7g==}
     engines: {node: '>= 4.7.0'}
@@ -2248,10 +2239,19 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  vue-sweetalert2@5.0.11:
-    resolution: {integrity: sha512-agujdlcNeLb4Fj0/V3qgR7bEVBN8IzWFoDBP/vrSgbEGl9pjMmxnv32V3lxB0SZtQh6tL6R/UZ+C3q8tzsJbNg==}
+  vue-sonner@2.1.0:
+    resolution: {integrity: sha512-zGIi3tacP8XUFuhBCyUFjDGTFwn/RG7IYV640Fe6f0W8UrnqlZK8lh0zA1hWOBqyi6iGu7WSvE2xSA0nLRdCAg==}
     peerDependencies:
-      vue: '*'
+      '@nuxt/kit': ^4.0.3 || ^5.0.0-0
+      '@nuxt/schema': ^4.0.3 || ^5.0.0-0
+      nuxt: ^4.0.3 || ^5.0.0-0
+    peerDependenciesMeta:
+      '@nuxt/kit':
+        optional: true
+      '@nuxt/schema':
+        optional: true
+      nuxt:
+        optional: true
 
   vue-tsc@3.2.6:
     resolution: {integrity: sha512-gYW/kWI0XrwGzd0PKc7tVB/qpdeAkIZLNZb10/InizkQjHjnT8weZ/vBarZoj4kHKbUTZT/bAVgoOr8x4NsQ/Q==}
@@ -4178,10 +4178,6 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  sweetalert2@11.26.24: {}
-
-  sweetalert2@11.4.4: {}
-
   swiper@6.8.4:
     dependencies:
       dom7: 3.0.0
@@ -4284,10 +4280,7 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.31(typescript@6.0.2)
 
-  vue-sweetalert2@5.0.11(vue@3.5.31(typescript@6.0.2)):
-    dependencies:
-      sweetalert2: 11.4.4
-      vue: 3.5.31(typescript@6.0.2)
+  vue-sonner@2.1.0: {}
 
   vue-tsc@3.2.6(typescript@6.0.2):
     dependencies:

@@ -1,41 +1,31 @@
 <template>
-  <div class="snap-section"><LandingPage /></div>
-  <CafePromotionCarousel />
-  <ExploreCafe />
-  <CafeListWrapper />
-  <Subscribe />
+  <div class="home">
+    <HomeHero />
+    <HomePicks />
+    <HomeCities />
+    <HomeCafes />
+    <HomeSubscribe />
+  </div>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from "vue";
-import LandingPage from "@/components/Front/Index/LandingPage.vue";
-import CafePromotionCarousel from "@/components/Front/Index/Promotion/CafePromotionCarousel.vue";
-import ExploreCafe from "@/components/Front/Index/Explore/ExploreCafe.vue";
-import CafeListWrapper from "@/components/Front/Index/CafeProduct/CafeListWrapperC.vue";
-import Subscribe from "@/components/Front/About/Subscribe/Subscribe.vue";
-
-// The browser's proximity snap-back radius is roughly the size of the snap
-// target (the 100vh hero), so re-enabling snap any sooner than that still
-// yanks the page back to top while it's mid-fade. Only re-arm once the hero
-// has fully scrolled out of view.
-function handleScroll() {
-  document.documentElement.classList.toggle("snap-homepage", window.scrollY >= window.innerHeight);
-}
-
-onMounted(() => {
-  window.addEventListener("scroll", handleScroll, { passive: true });
-});
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll);
-  document.documentElement.classList.remove("snap-homepage");
-});
+import HomeHero from '@/components/Front/Index/HomeHero.vue';
+import HomePicks from '@/components/Front/Index/Promotion/HomePicks.vue';
+import HomeCities from '@/components/Front/Index/Explore/HomeCities.vue';
+import HomeCafes from '@/components/Front/Index/CafeProduct/HomeCafes.vue';
+import HomeSubscribe from '@/components/Front/Index/HomeSubscribe.vue';
 </script>
 
 <style scoped>
-.snap-section {
-  scroll-snap-align: start;
-  height: 100vh;
-  overflow: hidden;
+/* 波浪寬度是 200%，在這裡裁掉橫向溢出 */
+.home {
+  overflow-x: clip;
+}
+
+.home :deep(.home-wrap) {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
 }
 </style>

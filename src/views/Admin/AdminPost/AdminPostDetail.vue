@@ -107,7 +107,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, getCurrentInstance } from 'vue';
+import { toast } from 'vue-sonner';
+import { ref, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { ArrowLeft, X } from 'lucide-vue-next';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
@@ -119,7 +120,6 @@ import { Textarea } from '@/components/ui/Textarea';
 
 const router = useRouter();
 const route = useRoute();
-const { proxy } = getCurrentInstance()!;
 
 const tempArticle = ref<any>({ tag: [''], create_at: 0, isPublic: false });
 const createAtDate = ref('');
@@ -141,7 +141,7 @@ function getSinglePostContent() {
       }
     })
     .catch(() => {
-      proxy.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     });
 }
 
@@ -155,13 +155,13 @@ function editPost() {
   apiClient.put(`/admin/article/${tempArticle.value.id}`, { data: payload })
     .then((response) => {
       if (response.data.success) {
-        proxy.$swal('文章已成功更新');
+        toast('文章已成功更新');
       } else {
-        proxy.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+        toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
       }
     })
     .catch(() => {
-      proxy.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+      toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
     });
 }
 

@@ -100,6 +100,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { Tag, Plus, Pencil, Trash2 } from 'lucide-vue-next';
 import PaginationComponent from '../../Core/Modal/Pagination.vue';
 import ConfirmModalComponent from '../../Core/Modal/ConfirmModal.vue';
@@ -156,12 +157,12 @@ export default {
         .then((response) => {
           const { success, message } = response.data;
           if (success) {
-            this.$swal(message);
+            toast(message);
             this.$emit('emit-get-coupons');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

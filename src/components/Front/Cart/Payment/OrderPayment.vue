@@ -87,6 +87,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { BadgeCheck, X, ChevronRight, Check } from 'lucide-vue-next';
 import dayjs from 'dayjs';
 import { Button } from '@/components/ui/Button';
@@ -128,11 +129,11 @@ export default {
             this.user = user;
             this.product_list = Object.keys(products);
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     goToPayment() {
@@ -143,13 +144,13 @@ export default {
         .then((response) => {
           const { message, success } = response.data;
           if (success) {
-            this.$swal(message);
+            toast(message);
             this.getOrderDetail(oderId);
             this.$router.push(`/order/complete/${oderId}`);
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
   },

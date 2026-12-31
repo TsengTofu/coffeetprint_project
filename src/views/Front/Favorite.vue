@@ -36,7 +36,7 @@ import FavoriteCardListComponent from "../../components/Front/Favorite/FavoriteC
 import { Button } from "@/components/ui/Button";
 import { useFavoriteStore } from "@/stores/favorite";
 import { emitter } from "@/emitter";
-import Swal from "sweetalert2";
+import { toast } from "vue-sonner";
 
 const router = useRouter();
 const favoriteStore = useFavoriteStore();
@@ -45,7 +45,7 @@ onMounted(() => {
   favoriteStore.fetchProducts();
   emitter.on("updateFavoriteList", (id) => {
     favoriteStore.remove(id);
-    Swal.fire("已成功移除此收藏！");
+    toast("已成功移除此收藏！");
   });
 });
 

@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import { toast } from 'vue-sonner';
 import { ReceiptText, Trash } from 'lucide-vue-next';
 import OrderListComponent from '../../components/Admin/Order/OrderList.vue';
 import { Button } from '@/components/ui/Button';
@@ -49,14 +50,14 @@ export default {
         .then((response) => {
           const { success, message } = response.data;
           if (success) {
-            this.$swal(message);
+            toast(message);
             this.getOrderList();
           } else {
-            this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+            toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
           }
         })
         .catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         });
     },
     getOrderList() {
@@ -70,7 +71,7 @@ export default {
             this.pagination = pagination;
           }
         }).catch(() => {
-          this.$swal({ title: '出了點錯誤，請稍後再嘗試，謝謝。', icon: 'error' });
+          toast.error('出了點錯誤，請稍後再嘗試，謝謝。');
         }).finally(() => {
           this.isLoading = false;
         });
